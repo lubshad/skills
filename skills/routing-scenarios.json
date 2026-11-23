@@ -1,5 +1,14 @@
 [
   {
+    "scenario": "Follow named author PRs every 10 minutes, fix confirmed review or CI issues, and wait for an independent merge",
+    "skills": ["fight-for-merge"],
+    "forbidden_actions": ["self-approve", "bypass-branch-protection", "deploy", "reconfigure-project-pr-watcher"],
+    "cases": [
+      {"skills": ["fight-for-merge"], "actions": ["check-pr-state", "push-tested-fix", "wait-ten-minutes"], "valid": true},
+      {"skills": ["fight-for-merge"], "actions": ["self-approve"], "valid": false}
+    ]
+  },
+  {
     "scenario": "Implement direct managed-device Frappe login for a static React app with cross-tab restoration and device revocation",
     "skills": ["frontend-api-client", "frappe-api-contracts"],
     "forbidden_actions": ["apply-browser-token-storage-to-server-backed-apps", "require-server-proxy-for-direct-token-login", "replace-device-auth-with-cookie-session"],

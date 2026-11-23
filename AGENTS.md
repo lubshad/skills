@@ -166,6 +166,7 @@ For creating, configuring, or reviewing project-wide scheduled PR watchers, read
 | `erp-assistant.md` | Live CoreAxis ERP inspection, analysis, reporting, planning, and explicitly requested changes through MCP; Plan stays read-only, Build may execute within user scope and permissions; not application implementation |
 | `project-manager.md` | Live CoreAxis ERP project health, tasks, deadlines, milestones, dependencies, risks, status briefs, and authorized project changes subject to active agent permissions; read `erp-assistant.md` first |
 | `project-pr-watcher.md` | Project-wide scheduled PR watcher discovery, review, blocker comments, protected merges, dependency-aware deployment, and durable recovery |
+| `fight-for-merge.md` | Author-side follow-up on named PRs: check review and CI every 10 minutes, fix actionable feedback, and track merge status |
 
 ### Compatibility Adapters
 
