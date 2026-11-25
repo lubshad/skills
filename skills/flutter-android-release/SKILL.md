@@ -25,7 +25,12 @@ Xealth Employee/Admin use `./deploy` → `development`/`development-backup`, `--
 
 Default: inject keystore, `key.properties`, and service-account JSON from secrets; normalize CI-relative paths and clean up even on failure. Ignore `android/fastlane/playstore-credentials.json`, `android/key.properties`, and `android/app/*.jks`. Never print credentials. Tracked credentials need separately coordinated rotation/history cleanup; ignore rules do not remove them.
 
-Only explicit user acceptance of exposure permits a documented repository-signing exception. Masar mobile (`flutter_apps/masar_mobile_app`) is authorized to track `android/key.properties` and `android/app/upload-keystore.jks`; only `PLAYSTORE_SERVICE_ACCOUNT_JSON` remains required for Android workflows. JSON stays ignored/injected. Warn that repository/history readers can see keystore/passwords. Preserve existing identity; no new/rotated key without approval and Play compatibility checks. Use `storeFile=upload-keystore.jks` relative to `android/app`; validate files and never delete tracked signing material in cleanup. Do not extend this exception to other apps.
+Only explicit user acceptance of exposure permits a repository-signing exception. The following apps may track `android/key.properties` and `android/app/upload-keystore.jks`. The Play service-account JSON is the only Android deployment secret in GitHub Actions:
+
+- Masar mobile (`flutter_apps/masar_mobile_app`): `PLAYSTORE_SERVICE_ACCOUNT_JSON`.
+- NCMS mobile (`flutter_apps/ncms_mobile`), development only (Play `internal`): `NCMS_PLAY_SERVICE_ACCOUNT_JSON` in the GitHub `development` environment.
+
+Keep the JSON ignored and inject it only for upload. Warn that repository and history readers can copy the upload key and its passwords. Preserve the existing signing identity; do not create or rotate a key without approval and Play compatibility checks. Use `storeFile=upload-keystore.jks` relative to `android/app`. Validate the tracked files before building and leave them intact during cleanup. These exceptions apply only to the apps and scopes listed above.
 
 ## Verification
 
