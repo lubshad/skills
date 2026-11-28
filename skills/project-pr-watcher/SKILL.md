@@ -9,7 +9,7 @@ Discover → review → feedback/merge → deploy → verify/reconcile. Read `pr
 
 ## Authority and evidence
 
-- Verify actual repository/remotes/base refs and concrete dependencies. Explicit policy owns repository allowlist, actions, deployment targets, schedule, and model. Discovery grants no authority; production is separately authorized.
+- Verify actual repository/remotes/base refs and concrete dependencies. Explicit policy owns repository allowlist, actions, schedule, and model. For deploy-enabled repositories under the default-script policy, plain `./deploy` at the exact approved release tip selects the branch, including production. Verify the workflow, environment and distribution mapping before running it.
 - Verify OpenCode workspace session location and server-selected model before submission. Current four watchers use the runbook's authorized Terra configuration without fallback; labels/self-description are not selection attestation.
 - Review exact head/base in isolated checkouts. One focused reviewer per installed watcher; confirmed major PR-introduced defects only. Optional unavailable QA is a note, not an author gate; required CI/owner gates and unfinished source review still block merging.
 - Runner owns scheduling, lifecycle comments, evidence validation, feedback delivery, bounded continuations, locks, and artifact disposal. Preserve immutable history and stable findings. Never turn incomplete agent work into an author defect.
