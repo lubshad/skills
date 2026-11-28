@@ -7,6 +7,10 @@ For backend work, any external API call or long-running function must not block 
 For large local checkouts, test environments, downloads, or temp/quota failures,
 follow `.automation/storage.md`. Use disk-backed scratch, not `/tmp/opencode`.
 
+For long-running commands started in an OpenCode session, prefer the shell
+tool's background mode (`background: true`) over Bash's `&` or `nohup`.
+This lets OpenCode show that the command is running and report when it finishes.
+
 ## Response style
 
 Use ASD-STE100-inspired plain English. Keep answers brief, clear, and direct. Use short sentences and familiar words. Include only essential details unless asked for more. Preserve important warnings and uncertainty.
@@ -162,6 +166,7 @@ For creating, configuring, or reviewing project-wide scheduled PR watchers, read
 
 | Skill | When to apply |
 |-------|---------------|
+| `background-shell-watch.md` | Session-bound shell checks or actions at intervals until success or terminal failure |
 | `skill-updates.md` | Task not covered by any existing skill, or creating/updating skills in the `.agents/skills` catalog |
 | `erp-assistant.md` | Live CoreAxis ERP inspection, analysis, reporting, planning, and explicitly requested changes through MCP; Plan stays read-only, Build may execute within user scope and permissions; not application implementation |
 | `project-manager.md` | Live CoreAxis ERP project health, tasks, deadlines, milestones, dependencies, risks, status briefs, and authorized project changes subject to active agent permissions; read `erp-assistant.md` first |

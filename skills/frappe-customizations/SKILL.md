@@ -9,6 +9,8 @@ Only customize apps published by **CoreAxis Solutions**; do not directly modify 
 
 ## Schema versus data
 
+- Prefer permission-controlled Desk settings for operator-managed configuration (integration origins, allowlists, provider options, credentials). Use a Single for one settings record or a regular DocType for multiple entries. Link existing credential/client records instead of copying secrets. For new recoverable secrets use a restricted `Password` field and read it only on the server; never expose plaintext in responses, logs, fixtures or exports. Reserve site config or an infrastructure secret manager for bootstrap, deployment-owned secrets, or settings needed before database access. When replacing an existing site key, migrate it once and make Desk the sole runtime source.
+
 - App-owned DocType schema: edit its JSON, bump modified, migrate. No redundant patch.
 - Foreign/core custom fields and data changes (seed/rename/backfill): one-concern idempotent patches under `<app>/patches/v1_0/`, with a top comment explaining why. No fixtures.
 - Register every patch chronologically in `patches.txt` **and import/call it in install.py `after_install()`**, ordered by dependencies, so fresh installs match upgrades.

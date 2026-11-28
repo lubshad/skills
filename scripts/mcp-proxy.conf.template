@@ -1,0 +1,46 @@
+# Include inside the frontend server block. Substitute only FRONTEND_ORIGIN
+# and BACKEND_ORIGIN (no trailing slash); preserve nginx variables.
+# Upstream TLS chains can contain two intermediates; keep CA verification on.
+location = /api/v2/mcp {
+    proxy_ssl_verify on;
+    proxy_ssl_verify_depth 2;
+    proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+    proxy_set_header Cookie "";
+    proxy_hide_header Set-Cookie;
+    proxy_pass ${BACKEND_ORIGIN};
+    proxy_ssl_server_name on;
+    proxy_buffering off;
+    proxy_hide_header WWW-Authenticate;
+    add_header WWW-Authenticate 'Bearer resource_metadata="${FRONTEND_ORIGIN}/.well-known/oauth-protected-resource/api/v2/mcp"' always;
+}
+location = /.well-known/oauth-protected-resource/api/v2/mcp {
+    proxy_ssl_verify on;
+    proxy_ssl_verify_depth 2;
+    proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+    proxy_set_header X-MCP-Frontend ${FRONTEND_ORIGIN};
+    proxy_ssl_server_name on;
+    proxy_pass ${BACKEND_ORIGIN}/api/method/flutter_utils.api.mcp_consent.resource_metadata;
+}
+location = /.well-known/oauth-authorization-server {
+    proxy_ssl_verify on;
+    proxy_ssl_verify_depth 2;
+    proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+    proxy_set_header X-MCP-Frontend ${FRONTEND_ORIGIN};
+    proxy_ssl_server_name on;
+    proxy_pass ${BACKEND_ORIGIN}/api/method/flutter_utils.api.mcp_consent.server_metadata;
+}
+location = /mcp/authorize {
+    proxy_ssl_verify on;
+    proxy_ssl_verify_depth 2;
+    proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+    proxy_set_header X-MCP-Frontend ${FRONTEND_ORIGIN};
+    proxy_ssl_server_name on;
+    proxy_pass ${BACKEND_ORIGIN}/api/method/flutter_utils.api.mcp_consent.start;
+}
+location = /mcp/token {
+    proxy_ssl_verify on;
+    proxy_ssl_verify_depth 2;
+    proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+    proxy_ssl_server_name on;
+    proxy_pass ${BACKEND_ORIGIN}/api/method/frappe.integrations.oauth2.get_token;
+}

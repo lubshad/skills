@@ -79,7 +79,7 @@ class SupportingAppsTest(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Dry-run only. No server connection", result.stdout)
-        self.assertIn("Build assets for all Bench apps.", result.stdout)
+        self.assertIn("Build assets for selected apps only:", result.stdout)
         self.assertIn("fixture_base -> apps/fixture_base", result.stdout)
         self.assertIn("fixture_consumer -> apps/fixture_consumer", result.stdout)
 
@@ -95,7 +95,7 @@ class SupportingAppsTest(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Skip asset build (explicit opt-out).", result.stdout)
-        self.assertNotIn("Build assets for all Bench apps.", result.stdout)
+        self.assertNotIn("Build assets for selected apps only:", result.stdout)
 
     def test_git_branch_is_required(self):
         result = self.cli("--host", "example.com", "--git-app", "https://fixtures.example/fixture_git.git")
@@ -205,10 +205,10 @@ class SupportingAppsTest(unittest.TestCase):
             self.assertLess(commands.index("install-app fixture_utils"), commands.index("install-app fixture_calls"))
             self.assertEqual(commands.count(" migrate"), 1)
             self.assertEqual(commands.count("restart"), 1)
-            self.assertEqual(commands.splitlines().count("build"), 1)
-            self.assertNotIn("build --app", commands)
-            self.assertLess(commands.index(" migrate"), commands.index("\nbuild\n"))
-            self.assertLess(commands.index("\nbuild\n"), commands.index("restart"))
+            build = "build --apps fixture_utils,fixture_calls"
+            self.assertEqual([line for line in commands.splitlines() if line.startswith("build")], [build])
+            self.assertLess(commands.index(" migrate"), commands.index(build))
+            self.assertLess(commands.index(build), commands.index("restart"))
             for name in names:
                 self.assertFalse((bench / "apps" / name / "obsolete.py").exists())
                 self.assertEqual((bench / "apps" / name / ".env").read_text(), "server-only")

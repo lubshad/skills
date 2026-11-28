@@ -148,6 +148,18 @@ These addresses define the required local setup; they do not imply that the site
 - Frappe CORS must allow `http://lmsadmin.localhost:8083` and `http://lmsstudent.localhost:8084`. If cookie authentication or realtime is used, configure those connections for the separate frontend origins as well.
 - The separate frontend hostnames are an explicit exception to this skill's same-hostname convention. This local connection table takes precedence for these two frontends.
 
+### MCAL LMS Hosted Development
+
+| Component | Development URL |
+|-----------|-----------------|
+| Backend / Frappe API | `https://mcalbackend.coreaxissolutions.in` |
+| Admin web | `https://mcaladmin.coreaxissolutions.in` |
+| Student web | `https://mcalstudent.coreaxissolutions.in` |
+
+Both web deployments use `https://mcalbackend.coreaxissolutions.in` as their API base URL. These are the configured deployment targets for `development-mcal`.
+All three development workflows connect over SSH to `ssh.coreaxissolutions.in`.
+The web workflows connect as `frappe` and deploy to `/home/frappe/mcal/admin` and `/home/frappe/mcal/student`, respectively.
+
 ### API Configuration References
 
 | Component | Configuration file |

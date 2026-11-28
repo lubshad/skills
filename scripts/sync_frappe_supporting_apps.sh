@@ -28,7 +28,7 @@ Dry-run by default (no SSH connection).
   --ssh-port PORT      Default: 22
   --ssh-key PATH       Default: <local-bench>/personal if present, else SSH defaults
   --bench-dir PATH     Default: /home/frappe/frappe-bench
-  --build              Build assets for all Bench apps (default)
+  --build              Build assets only for the selected apps (default)
   --skip-build         Explicitly skip the asset build before restarting
   -h, --help           Show help
 
@@ -43,7 +43,7 @@ checkout. Local sync refuses to overwrite a Git-managed app. Public Git access
 is non-interactive. No sudo, GitHub credentials, forced resets, or site creation.
 New Git apps use bench get-app --skip-assets, which installs the Python package
 and registers the app. Existing Git updates refresh the Python package. Git code
-is first cloned into staging for preflight checks. All Bench app assets are built
+is first cloned into staging for preflight checks. Only selected app assets are built
 by default before restarting. Use --skip-build only when a build is not needed.
 
 Execute takes source backups under <bench>/.supporting-app-backups and, when
@@ -118,7 +118,7 @@ done
 printf 'Back up source; install Python packages; register Bench apps; restart services.\n'
 [[ -z $SITE ]] || printf 'Back up site %s; install missing apps; migrate site.\n' "$SITE"
 if ((BUILD)); then
-  printf 'Build assets for all Bench apps.\n'
+  printf 'Build assets for selected apps only: %s.\n' "$(IFS=,; printf '%s' "${NAMES[*]}")"
 else
   printf 'Skip asset build (explicit opt-out).\n'
 fi
@@ -291,7 +291,7 @@ PY
   fi
   if ((BUILD)); then
     STEP=asset-build
-    bench build
+    bench build --apps "$(IFS=,; printf '%s' "${NAMES[*]}")"
   fi
   STEP=public-asset-permissions
   # Only public assets are group-readable. Parent paths need traversal, not reads.
