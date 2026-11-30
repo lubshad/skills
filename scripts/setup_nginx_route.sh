@@ -28,11 +28,11 @@ print_warning() { echo -e "${YELLOW}[WARNING]${NC} $1"; }
 
 usage() {
   cat <<EOF
-Usage: $0 --host HOST --ssh-user USER --app-name NAME --server-name NAME (--app-port PORT | --document-root PATH) [OPTIONS]
+Usage: $0 --host HOST --ssh-user USER --app-name NAME --server-name NAME (--app-port PORT | --document-root PATH) --ssl-email EMAIL [OPTIONS]
+       $0 --host HOST --ssh-user USER --app-name NAME (--check | --test | --reload | --remove) [OPTIONS]
 
 Set up nginx routing for an application service or a static site.
-If --ssl-email is provided, the script also installs Certbot and configures
-Let's Encrypt SSL for every domain in --server-name.
+Setup installs Certbot and configures Let's Encrypt SSL for every domain in --server-name.
 
 Required:
   --host HOST             Remote server host/IP
@@ -41,11 +41,11 @@ Required:
   --server-name NAME      Nginx server_name value, e.g. "example.com www.example.com"
   --app-port PORT         Local service port nginx proxies to, e.g. 3100
   --document-root PATH    Static site directory nginx serves directly, e.g. /var/www/zeronic
+  --ssl-email EMAIL       Let's Encrypt registration email for setup (or set SSL_EMAIL)
 
 Options:
   --ssh-key PATH          SSH private key path (default: $SSH_KEY)
   --ssh-port PORT         SSH port (default: $SERVER_PORT)
-  --ssl-email EMAIL       Enable Let's Encrypt SSL using this email
   --check                 Check remote nginx status and site config
   --test                  Test remote nginx config
   --reload                Reload remote nginx
@@ -54,7 +54,7 @@ Options:
 
 Examples:
   $0 --host coreaxissolutions.in --ssh-user root --app-name coreaxis --server-name "coreaxissolutions.in www.coreaxissolutions.in" --app-port 3100 --ssl-email admin@coreaxissolutions.in --ssh-key personal
-  $0 --host coreaxissolutions.in --ssh-user dockeruser --app-name masarnext --server-name masar.example.com --app-port 3200
+  $0 --host coreaxissolutions.in --ssh-user dockeruser --app-name masarnext --server-name masar.example.com --app-port 3200 --ssl-email admin@example.com
   $0 --host 203.0.113.10 --app-name zeronic --server-name "zeronic.app www.zeronic.app" --document-root /var/www/zeronic --ssl-email admin@zeronic.app --ssh-user dockeruser --ssh-key personal
 EOF
 }
@@ -208,7 +208,8 @@ while [[ $# -gt 0 ]]; do
       shift 2
       ;;
     --ssl-email)
-      SSL_EMAIL="${2:-}"
+      [[ -n "${2:-}" && "$2" != -* ]] || fail "--ssl-email requires an email address"
+      SSL_EMAIL="$2"
       shift 2
       ;;
     --check)
@@ -243,6 +244,7 @@ done
 
 if [[ "$CHECK_ONLY" -eq 0 && "$RELOAD_ONLY" -eq 0 && "$TEST_ONLY" -eq 0 && "$REMOVE_CONFIG" -eq 0 ]]; then
   [[ -n "$SERVER_NAME" ]] || fail "--server-name is required"
+  [[ -n "$SSL_EMAIL" ]] || fail "--ssl-email is required (or set SSL_EMAIL)"
   if [[ -n "$APP_PORT" && -n "$DOCUMENT_ROOT" ]]; then
     fail "Use either --app-port or --document-root, not both"
   fi
@@ -310,14 +312,9 @@ if [[ -n "$DOCUMENT_ROOT" ]] && ! remote_privileged "test -f '$DOCUMENT_ROOT/ind
   print_warning "Static document root has no index.html yet: $DOCUMENT_ROOT. Deploy the built site before serving this domain."
 fi
 
-if [[ -n "$SSL_EMAIL" ]]; then
-  print_status "Installing Certbot and configuring SSL..."
-  remote_privileged "apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y certbot python3-certbot-nginx"
-  remote_privileged "$(certbot_command) && nginx -t && systemctl reload nginx"
-  print_success "SSL configured for: $SERVER_NAME"
-else
-  print_warning "Only HTTP (port 80) configured. Pass --ssl-email EMAIL to configure SSL automatically."
-  print_warning "Example: certbot --nginx $(printf '%s' "$SERVER_NAME" | awk '{for (i=1;i<=NF;i++) printf "-d %s ", $i}')"
-fi
+print_status "Installing Certbot and configuring SSL..."
+remote_privileged "apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y certbot python3-certbot-nginx"
+remote_privileged "$(certbot_command) && nginx -t && systemctl reload nginx"
+print_success "SSL configured for: $SERVER_NAME"
 
 print_success "Nginx setup completed for $APP_NAME on $SERVER_HOST"

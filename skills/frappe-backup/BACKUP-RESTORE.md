@@ -16,12 +16,14 @@ Prefer `.agents/scripts/sync_server_data.sh` for any site. It is parameterized, 
 ```bash
 # Dry-run first
 .agents/scripts/sync_server_data.sh \
-  --remote-host HOST --remote-site SITE --local-site SITE
+  --host HOST --remote-site SITE --local-site SITE
 
 # Execute
 .agents/scripts/sync_server_data.sh --execute \
-  --remote-host HOST --remote-site SITE --local-site SITE
+  --host HOST --remote-site SITE --local-site SITE
 ```
+
+`--host` sets the SSH and SCP destination. If omitted, the script uses `--remote-site` as the host. `--remote-host` remains an alias for `--host`.
 
 The script auto-detects bench root by walking up from its location looking for `sites/` + `apps/` markers. Pass `--local-bench` to override.
 

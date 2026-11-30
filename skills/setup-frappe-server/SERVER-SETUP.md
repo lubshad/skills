@@ -85,7 +85,7 @@ Preview a single-site remote setup:
   --swap-size-gb 4
 ```
 
-Execute after reviewing the printed SSH commands:
+Execute after reviewing the dry-run plan:
 
 ```bash
 .agents/scripts/setup_frappe_server.sh \

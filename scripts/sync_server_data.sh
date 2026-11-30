@@ -50,7 +50,8 @@ Required:
 
 Options:
   --execute                 Run commands instead of printing them
-  --remote-host HOST        Remote server host/IP (default: --remote-site)
+  --host HOST               SSH server host/IP (default: --remote-site)
+  --remote-host HOST        Alias for --host
   --remote-user USER        Remote SSH login user (default: frappe)
   --ssh-key PATH            SSH private key path (default: <bench_root>/personal)
   --ssh-port PORT           SSH port (default: 22)
@@ -120,7 +121,22 @@ remote_capture() {
   if [[ -n "$SSH_KEY" ]]; then
     args+=(-i "$SSH_KEY")
   fi
-  ssh "${args[@]}" "$(ssh_target)" "bash -lc $(quote "$command")"
+  local target output status attempt
+  target="$(ssh_target)"
+  for attempt in 1 2; do
+    if output="$("$TIMEOUT_BIN" -k 2s 30s ssh -n -o ControlPath=none "${args[@]}" "$target" "bash -lc $(quote "$command")")"; then
+      printf '%s' "$output"
+      return 0
+    else
+      status=$?
+    fi
+    case "$status" in
+      124|137) ;;
+      *) return "$status" ;;
+    esac
+    printf 'SSH lookup timed out on %s (attempt %d/2): %s\n' "$target" "$attempt" "$command" >&2
+  done
+  return "$status"
 }
 
 local_exec() {
@@ -139,6 +155,9 @@ local_exec() {
 require_local_tools() {
   command -v ssh >/dev/null 2>&1 || fail "ssh is required on the local machine"
   command -v scp >/dev/null 2>&1 || fail "scp is required on the local machine"
+  if [[ "$EXECUTE" -eq 1 ]]; then
+    TIMEOUT_BIN="$(command -v gtimeout || command -v timeout)" || fail "Install coreutils for the SSH lookup timeout"
+  fi
   if [[ -n "$SSH_KEY" && ! -f "$SSH_KEY" ]]; then
     fail "SSH key not found: $SSH_KEY"
   fi
@@ -167,7 +186,8 @@ while [[ $# -gt 0 ]]; do
       EXECUTE=1
       shift
       ;;
-    --remote-host)
+    --host|--remote-host)
+      [[ -n "${2:-}" && "$2" != -* ]] || fail "$1 requires a host"
       REMOTE_HOST="${2:-}"
       shift 2
       ;;
@@ -317,21 +337,22 @@ if [[ $SKIP_BACKUP -eq 0 ]]; then
   remote_shell "Taking backup on remote: $REMOTE_SITE" "cd $REMOTE_BENCH_PATH && $REMOTE_BACKUP_CMD"
 fi
 
-printf '\nFetching latest backup file list from remote...\n'
+BACKUP_SSH_TARGET="$(ssh_target)"
+printf '\nFetching latest backup file list from %s (site: %s)...\n' "$BACKUP_SSH_TARGET" "$REMOTE_SITE"
 LATEST_DB=""
 LATEST_PUBLIC=""
 LATEST_PRIVATE=""
 LATEST_CONFIG=""
 
 if [[ "$EXECUTE" -eq 1 ]]; then
-  LATEST_DB="$(remote_capture "ls -t $REMOTE_BENCH_PATH/sites/$REMOTE_SITE/private/backups/*database.sql.gz 2>/dev/null | head -1")" || true
-  LATEST_PUBLIC="$(remote_capture "ls -t $REMOTE_BENCH_PATH/sites/$REMOTE_SITE/private/backups/*-files.tar 2>/dev/null | grep -v 'private-files' | head -1")" || true
-  LATEST_PRIVATE="$(remote_capture "ls -t $REMOTE_BENCH_PATH/sites/$REMOTE_SITE/private/backups/*-private-files.tar 2>/dev/null | head -1")" || true
+  LATEST_DB="$(remote_capture "ls -t $REMOTE_BENCH_PATH/sites/$REMOTE_SITE/private/backups/*database.sql.gz 2>/dev/null | head -1")" || fail "Could not list database backups on $BACKUP_SSH_TARGET"
+  LATEST_PUBLIC="$(remote_capture "ls -t $REMOTE_BENCH_PATH/sites/$REMOTE_SITE/private/backups/*-files.tar 2>/dev/null | grep -v 'private-files' | head -1")" || fail "Could not list public file backups on $BACKUP_SSH_TARGET"
+  LATEST_PRIVATE="$(remote_capture "ls -t $REMOTE_BENCH_PATH/sites/$REMOTE_SITE/private/backups/*-private-files.tar 2>/dev/null | head -1")" || fail "Could not list private file backups on $BACKUP_SSH_TARGET"
 else
   printf '[dry-run] Would fetch latest backup files from remote:\n'
-  printf '  ssh %s ls -t %s/sites/%s/private/backups/*database.sql.gz | head -1\n' "$(ssh_args)" "$REMOTE_BENCH_PATH" "$REMOTE_SITE"
-  printf '  ssh %s ls -t %s/sites/%s/private/backups/*-files.tar | grep -v private-files | head -1\n' "$(ssh_args)" "$REMOTE_BENCH_PATH" "$REMOTE_SITE"
-  printf '  ssh %s ls -t %s/sites/%s/private/backups/*-private-files.tar | head -1\n' "$(ssh_args)" "$REMOTE_BENCH_PATH" "$REMOTE_SITE"
+  printf '  ssh %s%s ls -t %s/sites/%s/private/backups/*database.sql.gz | head -1\n' "$(ssh_args)" "$BACKUP_SSH_TARGET" "$REMOTE_BENCH_PATH" "$REMOTE_SITE"
+  printf '  ssh %s%s ls -t %s/sites/%s/private/backups/*-files.tar | grep -v private-files | head -1\n' "$(ssh_args)" "$BACKUP_SSH_TARGET" "$REMOTE_BENCH_PATH" "$REMOTE_SITE"
+  printf '  ssh %s%s ls -t %s/sites/%s/private/backups/*-private-files.tar | head -1\n' "$(ssh_args)" "$BACKUP_SSH_TARGET" "$REMOTE_BENCH_PATH" "$REMOTE_SITE"
 fi
 
 printf 'DB: %s\n' "${LATEST_DB:-NOT FOUND (dry-run)}"
@@ -345,7 +366,13 @@ fi
 if [[ "$SYNC_CONFIG" -eq 1 ]]; then
   if [[ "$EXECUTE" -eq 1 ]]; then
     LATEST_CONFIG="${LATEST_DB%database.sql.gz}site_config_backup.json"
-    remote_capture "test -f $(quote "$LATEST_CONFIG")" || fail "No configuration backup matching the database backup. Use --skip-config to explicitly retain local configuration."
+    if remote_capture "test -f $(quote "$LATEST_CONFIG")"; then
+      :
+    elif [[ $? -eq 1 ]]; then
+      fail "No configuration backup matching the database backup. Use --skip-config to explicitly retain local configuration."
+    else
+      fail "Could not check the configuration backup on $BACKUP_SSH_TARGET"
+    fi
   else
     printf '[dry-run] Would download and validate the configuration paired with the database; sync encryption_key and explicitly selected keys.\n'
   fi

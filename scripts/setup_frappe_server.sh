@@ -89,14 +89,6 @@ ssh_target() {
   printf '%s@%s' "$SSH_USER" "$SSH_HOST"
 }
 
-ssh_args() {
-  local args=("${SSH_OPTIONS[@]}" -p "$SSH_PORT")
-  if [[ -n "$SSH_KEY" ]]; then
-    args+=(-i "$SSH_KEY")
-  fi
-  printf '%q ' "${args[@]}"
-}
-
 cleanup_ssh() {
   local user
   for user in "$SSH_USER" "$BENCH_USER"; do
@@ -127,8 +119,6 @@ remote_shell() {
       args+=(-i "$SSH_KEY")
     fi
     ssh "${args[@]}" "$target" "bash -lc $(quote "$strict_command")"
-  else
-    printf '[dry-run] ssh %s%s %q\n' "$(ssh_args)" "$target" "bash -lc $(quote "$strict_command")"
   fi
 }
 
@@ -150,8 +140,6 @@ remote_as_bench_user() {
   fi
   if [[ "$EXECUTE" -eq 1 ]]; then
     ssh "${args[@]}" "${BENCH_USER}@${SSH_HOST}" "bash -lc $(quote "$remote_command")"
-  else
-    printf '[dry-run] ssh %s%s %q\n' "$(ssh_args)" "${BENCH_USER}@${SSH_HOST}" "bash -lc $(quote "$remote_command")"
   fi
 }
 
@@ -636,13 +624,49 @@ done
 resolve_frappe_branch
 require_values
 require_local_tools
-setup_ssh
-
 printf 'Using Frappe branch: %s\n' "$FRAPPE_BRANCH"
 
 if [[ "$EXECUTE" -eq 0 ]]; then
-  printf 'Dry-run mode. Re-run with --execute after reviewing remote SSH commands.\n'
+  printf 'Dry run: no SSH connection or remote changes.\n'
+  printf 'SSH target: %s (port %s)\n' "$(ssh_target)" "$SSH_PORT"
+  if [[ -n "$SSH_KEY" ]]; then
+    printf 'SSH key: %s\n' "$SSH_KEY"
+  fi
+  printf 'Site: %s\nBench: %s (%s user)\n\n' "$SITE_NAME" "$BENCH_DIR" "$BENCH_USER"
+
+  printf '1. Prepare the server\n'
+  printf '   - Check for Ubuntu or Debian and install missing system packages.\n'
+  if [[ "$SETUP_SWAP" -eq 1 ]]; then
+    printf '   - Configure %s GB of swap at %s if needed.\n' "$SWAP_SIZE_GB" "$SWAP_FILE"
+  fi
+  if [[ "$CONFIGURE_MARIADB" -eq 1 ]]; then
+    printf '   - Start MariaDB and configure root access if needed.\n'
+  fi
+  printf '   - Set up the Bench user, sudo access, and SSH keys.\n'
+
+  printf '2. Set up Frappe\n'
+  printf '   - Set up Python %s, Node.js %s, Yarn, Bench, and Ansible.\n' "$PYTHON_VERSION" "$NODE_VERSION"
+  printf '   - Prepare the Bench environment, build missing assets, and create the site if absent.\n'
+
+  printf '3. Finish site setup\n'
+  if [[ "$INSTALL_PRODUCTION" -eq 1 ]]; then
+    printf '   - Configure Nginx and Supervisor and start Bench services.\n'
+  fi
+  printf '   - Run site migrations.\n'
+  if [[ "$ENABLE_SCHEDULER" -eq 1 ]]; then
+    printf '   - Enable the site scheduler if needed.\n'
+  fi
+  if [[ "$INSTALL_PRODUCTION" -eq 1 ]]; then
+    printf '   - Check production service health and the site response.\n'
+  fi
+  if [[ "$SETUP_SSL" -eq 1 ]]; then
+    printf '   - Configure Let’s Encrypt and verify HTTPS.\n'
+  fi
+  printf '\nRe-run with --execute to apply this plan.\n'
+  exit 0
 fi
+
+setup_ssh
 
 printf 'Phase 1/3: bootstrap Ubuntu services and the %s user.\n' "$BENCH_USER"
 remote_privileged "$(os_preflight_command)"
