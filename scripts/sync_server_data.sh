@@ -176,8 +176,14 @@ ensure_bench_in_path() {
 }
 
 require_values() {
-  [[ -n "$REMOTE_SITE" ]] || fail "--remote-site is required"
-  [[ -n "$LOCAL_SITE" ]] || fail "--local-site is required"
+  local missing=()
+  [[ -n "$REMOTE_SITE" ]] || missing+=("--remote-site is required")
+  [[ -n "$LOCAL_SITE" ]] || missing+=("--local-site is required")
+  if ((${#missing[@]})); then
+    printf 'Error: %s\n' "${missing[@]}" >&2
+    usage >&2
+    exit 1
+  fi
 }
 
 while [[ $# -gt 0 ]]; do

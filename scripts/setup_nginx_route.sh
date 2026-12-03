@@ -38,10 +38,12 @@ Required:
   --host HOST             Remote server host/IP
   --ssh-user USER         Remote SSH login user
   --app-name NAME         Nginx site name, e.g. coreaxis
+Required for route setup:
   --server-name NAME      Nginx server_name value, e.g. "example.com www.example.com"
+  --ssl-email EMAIL       Let's Encrypt registration email (or set SSL_EMAIL)
+  Choose exactly one:
   --app-port PORT         Local service port nginx proxies to, e.g. 3100
   --document-root PATH    Static site directory nginx serves directly, e.g. /var/www/zeronic
-  --ssl-email EMAIL       Let's Encrypt registration email for setup (or set SSL_EMAIL)
 
 Options:
   --ssh-key PATH          SSH private key path (default: $SSH_KEY)
@@ -238,19 +240,25 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-[[ -n "$SERVER_HOST" ]] || fail "--host is required"
-[[ -n "$SERVER_USER" ]] || fail "--ssh-user is required"
-[[ -n "$APP_NAME" ]] || fail "--app-name is required"
+argument_errors=()
+[[ -n "$SERVER_HOST" ]] || argument_errors+=("--host is required")
+[[ -n "$SERVER_USER" ]] || argument_errors+=("--ssh-user is required")
+[[ -n "$APP_NAME" ]] || argument_errors+=("--app-name is required")
 
 if [[ "$CHECK_ONLY" -eq 0 && "$RELOAD_ONLY" -eq 0 && "$TEST_ONLY" -eq 0 && "$REMOVE_CONFIG" -eq 0 ]]; then
-  [[ -n "$SERVER_NAME" ]] || fail "--server-name is required"
-  [[ -n "$SSL_EMAIL" ]] || fail "--ssl-email is required (or set SSL_EMAIL)"
+  [[ -n "$SERVER_NAME" ]] || argument_errors+=("--server-name is required")
+  [[ -n "$SSL_EMAIL" ]] || argument_errors+=("--ssl-email is required (or set SSL_EMAIL)")
   if [[ -n "$APP_PORT" && -n "$DOCUMENT_ROOT" ]]; then
-    fail "Use either --app-port or --document-root, not both"
+    argument_errors+=("Use either --app-port or --document-root, not both")
+  elif [[ -z "$APP_PORT" && -z "$DOCUMENT_ROOT" ]]; then
+    argument_errors+=("Either --app-port or --document-root is required")
   fi
-  if [[ -z "$APP_PORT" && -z "$DOCUMENT_ROOT" ]]; then
-    fail "Either --app-port or --document-root is required"
-  fi
+fi
+
+if ((${#argument_errors[@]})); then
+  printf 'Error: %s\n' "${argument_errors[@]}" >&2
+  usage >&2
+  exit 1
 fi
 
 SSH_KEY="$(resolve_path "$SSH_KEY")"

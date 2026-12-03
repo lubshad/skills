@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import sys
 import tempfile
 
 
@@ -70,12 +71,19 @@ def atomic_write(path: Path, data: dict) -> None:
 			os.unlink(temporary)
 
 
+class ArgumentParser(argparse.ArgumentParser):
+	def error(self, message: str) -> None:
+		self.print_help(sys.stderr)
+		self.exit(2, f"{self.prog}: error: {message}\n")
+
+
 def main() -> None:
-	parser = argparse.ArgumentParser(description=__doc__)
-	parser.add_argument("action", choices=["validate", "backup", "apply"])
-	parser.add_argument("--remote", type=Path, required=True)
-	parser.add_argument("--local", type=Path, required=True)
-	parser.add_argument("--key", action="append", default=[])
+	parser = ArgumentParser(description=__doc__)
+	required = parser.add_argument_group("required arguments")
+	required.add_argument("action", choices=["validate", "backup", "apply"], help="operation to perform")
+	required.add_argument("--remote", type=Path, required=True, help="downloaded site configuration")
+	required.add_argument("--local", type=Path, required=True, help="local site configuration")
+	parser.add_argument("--key", action="append", default=[], help="additional key to sync; repeatable")
 	args = parser.parse_args()
 	try:
 		selected = selected_config(load_config(args.remote, "Remote"), args.key)

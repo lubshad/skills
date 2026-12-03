@@ -31,7 +31,7 @@ fi
 usage() {
   cat <<'USAGE'
 Usage:
-  add_frappe_site.sh --host HOST --site SITE --ssl-email EMAIL [options]
+  add_frappe_site.sh --host HOST --site SITE (--ssl-email EMAIL | --skip-ssl) [options]
 
 Create a site in an existing remote production Frappe Bench. The script can
 fetch missing app repositories, install apps on the new site, and defaults to
@@ -40,7 +40,8 @@ a non-mutating dry run.
 Required:
   --host HOST                       Existing server hostname or IP
   --site SITE                       New Frappe site/domain name
-  --ssl-email EMAIL                 Let's Encrypt registration email
+  --ssl-email EMAIL                 Let's Encrypt registration email (unless --skip-ssl)
+  --app-branch BRANCH               Required for each preceding --get-app
 
 Credentials:
   --admin-password PASS             New site's Administrator password
@@ -50,12 +51,11 @@ Credentials:
   MARIADB_ROOT_PASSWORD. During --execute, missing credentials are prompted
   securely when an interactive terminal is available.
 
- Options:
-    --execute                         Apply changes; otherwise print the plan
-   --force                           Recreate an existing site even if backup fails
-   --get-app REPOSITORY              Fetch an app into the existing bench; repeatable
-   --app-branch BRANCH               Branch for the immediately preceding --get-app
-   --install-app APP                 Install an app on the new site; repeatable
+Options:
+  --execute                         Apply changes; otherwise print the plan
+  --force                           Recreate an existing site even if backup fails
+  --get-app REPOSITORY              Fetch an app into the existing bench; repeatable
+  --install-app APP                 Install an app on the new site; repeatable
   --ssh-user USER                   Remote SSH user (default: frappe)
   --ssh-key PATH                    SSH private key (default: <bench>/personal when present)
   --ssh-port PORT                   SSH port (default: 22)
@@ -183,21 +183,26 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-[[ -n "$SSH_HOST" ]] || fail "--host is required"
-[[ -n "$SITE" ]] || fail "--site is required"
+missing=()
+[[ -n "$SSH_HOST" ]] || missing+=("--host is required")
+[[ -n "$SITE" ]] || missing+=("--site is required")
+if [[ "$SETUP_SSL" -eq 1 && -z "$SSL_EMAIL" ]]; then
+  missing+=("--ssl-email is required unless --skip-ssl is used")
+fi
+for index in "${!GET_APPS[@]}"; do
+  [[ -n "${GET_APP_BRANCHES[$index]}" ]] || missing+=("--get-app #$((index + 1)) requires --app-branch")
+done
+if ((${#missing[@]})); then
+  printf 'Error: %s\n' "${missing[@]}" >&2
+  usage >&2
+  exit 1
+fi
+
 [[ "$SITE" =~ ^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$ ]] || fail "--site must be a valid hostname"
 [[ "$SSH_PORT" =~ ^[1-9][0-9]*$ ]] || fail "--ssh-port must be a positive integer"
 
-if [[ "$SETUP_SSL" -eq 1 ]]; then
-  [[ -n "$SSL_EMAIL" ]] || fail "--ssl-email is required unless --skip-ssl is used"
-fi
-
 for app in "${INSTALL_APPS[@]+"${INSTALL_APPS[@]}"}"; do
   [[ "$app" =~ ^[A-Za-z0-9][A-Za-z0-9_-]*$ ]] || fail "invalid app name: $app"
-done
-
-for index in "${!GET_APPS[@]}"; do
-  [[ -n "${GET_APP_BRANCHES[$index]}" ]] || fail "--get-app ${GET_APPS[$index]} requires --app-branch"
 done
 
 command -v ssh >/dev/null 2>&1 || fail "ssh is required"
@@ -336,21 +341,45 @@ restore_nginx() {
   run_root systemctl reload nginx
 }
 
-verify_site_ping() {
+verify_site_ping() (
   local protocol="$1"
   shift
-  local response
-  if ! response="$(curl -fsS --connect-timeout 10 --max-time 30 "$@")"; then
-    printf 'Frappe ping failed through nginx over %s for %s.\n' "$protocol" "$SITE" >&2
+  local body details attempt
+  local max_attempts=4
+  if ! body="$(mktemp)"; then
     return 1
   fi
-  if ! printf '%s' "$response" | run_as_bench "$BENCH_DIR/env/bin/python" -c \
-    'import json, sys; sys.exit(0 if json.load(sys.stdin).get("message") == "pong" else 1)'; then
-    printf 'Frappe ping returned an unexpected response over %s for %s; expected message=pong.\n' "$protocol" "$SITE" >&2
-    return 1
-  fi
-  printf 'Frappe ping verified over %s for %s.\n' "$protocol" "$SITE"
-}
+  trap 'rm -f -- "$body"' EXIT
+
+  # nginx reloads asynchronously. Check the local listener directly and do not follow redirects.
+  for ((attempt=1; attempt<=max_attempts; attempt++)); do
+    if details="$(curl -q -sS --noproxy '*' --connect-timeout 2 --max-time 5 \
+      --output "$body" --write-out '%{http_code} content-type=%{content_type} redirect=%{redirect_url}' "$@")"; then
+      if [[ "${details%% *}" == 200 ]] && run_as_bench "$BENCH_DIR/env/bin/python" -c '
+import json
+import sys
+
+try:
+    response = json.load(sys.stdin)
+except (json.JSONDecodeError, UnicodeDecodeError):
+    sys.exit(1)
+sys.exit(0 if isinstance(response, dict) and response.get("message") == "pong" else 1)
+' < "$body"; then
+        printf 'Frappe ping verified over %s for %s.\n' "$protocol" "$SITE"
+        return 0
+      fi
+    else
+      details+=" curl-exit=$?"
+    fi
+    if ((attempt < max_attempts)); then
+      sleep 1
+    fi
+  done
+
+  printf 'Frappe ping failed over %s for %s after %s attempts: status=%s; expected HTTP 200 with message=pong.\n' \
+    "$protocol" "$SITE" "$max_attempts" "$details" >&2
+  return 1
+)
 
 command -v sudo >/dev/null 2>&1 || [[ "$(id -u)" -eq 0 ]] || {
   printf 'sudo is required for nginx and SSL operations.\n' >&2

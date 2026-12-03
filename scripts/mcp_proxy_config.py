@@ -8,8 +8,15 @@ import re
 import shlex
 import shutil
 import subprocess
+import sys
 import tempfile
 from urllib.parse import urlsplit
+
+
+class ArgumentParser(argparse.ArgumentParser):
+    def error(self, message):
+        self.print_help(sys.stderr)
+        self.exit(2, f'{self.prog}: error: {message}\n')
 
 
 def origin(value):
@@ -116,11 +123,12 @@ def run_remote(args):
 
 
 def main(template=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = ArgumentParser(description=__doc__)
+    required = parser.add_argument_group('required arguments')
     for side in ('frontend', 'backend'):
-        parser.add_argument('--'+side, '--'+side+'-origin', dest=side+'_origin',
-                            type=origin, required=True,
-                            help='domain (defaults to HTTPS) or full HTTPS origin')
+        required.add_argument('--'+side, '--'+side+'-origin', dest=side+'_origin',
+                              type=origin, required=True,
+                              help='domain (defaults to HTTPS) or full HTTPS origin')
     parser.add_argument('--ssh-user', default=os.environ.get('SSH_USER', 'root'),
                         help='SSH user (default: root; other users need passwordless sudo)')
     parser.add_argument('--ssh-host', default=os.environ.get('SSH_HOST'),

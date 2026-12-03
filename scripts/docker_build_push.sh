@@ -130,7 +130,11 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-[[ -n "$IMAGE" ]] || fail "--image is required"
+if [[ -z "$IMAGE" ]]; then
+  print_error "--image is required (or set IMAGE)"
+  usage >&2
+  exit 1
+fi
 [[ -d "$PROJECT_DIR" ]] || fail "Project directory does not exist: $PROJECT_DIR"
 
 # Resolve paths

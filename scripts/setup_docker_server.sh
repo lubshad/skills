@@ -143,7 +143,11 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-[[ -n "$SERVER_HOST" ]] || fail "--host is required"
+if [[ -z "$SERVER_HOST" ]]; then
+  print_error "--host is required"
+  usage >&2
+  exit 1
+fi
 
 SSH_KEY="$(resolve_path "$SSH_KEY")"
 

@@ -16,20 +16,19 @@ Infer from the request when clear. Ask only when ambiguity would materially chan
 
 This skill also works without a codebase: product ideas, operational workflows, architecture choices, and conceptual explanations are valid inputs. Never invent implementation evidence for a plan.
 
-- Identify audience, central question, and output location from context.
+- Identify the audience and central question from context.
 - Read applicable `AGENTS.md` and project instructions before working in a codebase.
 - Honor Plan mode and other write restrictions. If writing HTML is prohibited, discuss the visual structure in the conversation and wait for a mode change. This skill does not authorize writes.
 - Summarize intended files and changes before editing.
-- Default to a clearly named HTML file in the target project's `docs/` directory when authorized and appropriate. Reuse its conventions and the document for the same feature; otherwise prefer `docs/features/<feature-name>.html`. If no `docs/` exists, state that creating it is part of the requested artifact, subject to active write permissions. Do not modify application code merely to explain it.
+- Save visual explainers under `<workspace-root>/docs/`, including explainers for nested apps and projects. Reuse the existing file for the same feature within that directory; otherwise prefer `docs/features/<feature-name>.html`. Create the directory if needed and writes are authorized.
 
 ### Planning with default Plan and Build agents
 
 - This skill remains reusable for plans, implementation explanations, and current/proposed comparisons. It does not require a custom agent or authorize any write by itself.
-- Use default Plan for requirements discovery, focused source inspection, recommendations, alternatives, and decision tracking in the conversation. Use default Build to create or update project HTML documentation when requested; switching agents does not itself authorize application changes.
+- Use default Plan for requirements discovery, focused source inspection, recommendations, alternatives, and decision tracking in the conversation. Use default Build to create or update visual explainers when requested; switching agents does not itself authorize application changes.
 - Read relevant product and platform skills when their behavior is being designed, following shared frontend guidance before platform adapters. Do not load unrelated implementation skills merely because their files exist.
 - Reuse the brief, evidence, decisions, assumptions, and open questions already established in the conversation. Do not repeat answered questions; ask only when new ambiguity changes the explanation.
 - Discussion-only planning stays in the conversation. Create or update HTML when requested, not automatically after every reply. Summarize the intended path and changes first.
-- Choose the target project's documentation folder, not another project's merely because it is writable. Root documentation is for workspace-wide topics. Ask when ownership is unclear.
 - Mark observed facts, proposals, assumptions, undecided choices, and explicitly approved decisions separately. Approval does not mean implemented or authorize application changes.
 - Iterate on the same feature document, preserve explicitly approved decisions, and surface conflicts with later requests. Inspect existing files before editing and preserve unrelated user work.
 - Follow the active agent's restrictions even when a suggested browser or shell validation step is unavailable; report the limitation and hand off stronger checks if needed. Do not bypass restrictions through alternative tools or generated scripts.

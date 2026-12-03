@@ -14,7 +14,7 @@ Before creating/updating an artifact, read [the visual guide](VISUAL-GUIDE.md). 
 1. Establish audience/question, mode, evidence, target project, and permission. Planning distinguishes proposed/assumed/undecided; implementation uses inspected source; comparisons align current/proposed changes. Concepts need no codebase. Ask only material missing decisions.
 2. Model actors, trigger, path/decisions, visible/persisted outcome, and failure/cancellation/denial. Do not invent implemented contracts or expose secrets.
 3. Choose the right sequence/state/boundary/timeline/comparison visual. Label directions/actions, keep actor placement stable, and encode meaning beyond color. A stepper changes the actual visual, not only its caption.
-4. When authorized, update the same feature HTML in target-project docs, preserving approved decisions/unrelated work. Discussion stays in conversation; plan approval or agent switch does not authorize application changes.
+4. When authorized, create or update the feature HTML using the [guide’s workspace output rule](VISUAL-GUIDE.md#1-establish-mode-and-scope). Preserve approved decisions and unrelated work. Discussion stays in conversation; plan approval or agent switch does not authorize application changes.
 5. Follow the guide's self-contained/local-asset standard, safe HTML insertion, keyboard/focus/reduced-motion/print behavior, and static fallback. Simulations never call production or modify data.
 6. Serve only the intended docs/assets directory over HTTP and open that URL with discovered browser tools and explicit tab ID. Direct-file preview is not browser validation. Verify interactions/rendering/evidence; keep the server available for review and report lifecycle limits.
 

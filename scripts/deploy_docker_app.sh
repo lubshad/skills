@@ -33,6 +33,7 @@ print_error() { echo -e "${RED}[ERROR]${NC} $1" >&2; }
 usage() {
   cat <<EOF
 Usage: $0 --host HOST --app-name NAME --image IMAGE --host-port PORT [OPTIONS]
+       $0 --host HOST --app-name NAME --compose-file FILE [OPTIONS]
 
 Deploy a Docker image as a Docker app on a shared Docker server.
 The script creates an app-specific folder under the app user and writes a
@@ -179,12 +180,19 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-[[ -n "$SERVER_HOST" ]] || fail "--host is required"
-[[ -n "$APP_NAME" ]] || fail "--app-name is required"
+missing=()
+[[ -n "$SERVER_HOST" ]] || missing+=("--host is required")
+[[ -n "$APP_NAME" ]] || missing+=("--app-name is required")
 
 if [[ -z "$COMPOSE_FILE" ]]; then
-  [[ -n "$IMAGE" ]] || fail "--image is required (or provide --compose-file)"
-  [[ -n "$HOST_PORT" ]] || fail "--host-port is required (or provide --compose-file)"
+  [[ -n "$IMAGE" ]] || missing+=("--image is required (or provide --compose-file)")
+  [[ -n "$HOST_PORT" ]] || missing+=("--host-port is required (or provide --compose-file)")
+fi
+
+if ((${#missing[@]})); then
+  printf 'Error: %s\n' "${missing[@]}" >&2
+  usage >&2
+  exit 1
 fi
 
 if [[ -n "$COMPOSE_FILE" ]]; then

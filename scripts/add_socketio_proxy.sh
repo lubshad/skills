@@ -42,14 +42,17 @@ print_warning() { echo -e "${YELLOW}[WARNING]${NC} $1"; }
 
 usage() {
   cat <<EOF
-Usage: $0 --frontend DOMAIN --backend DOMAIN [OPTIONS]
+Usage: $0 (--frontend DOMAIN | --config-file PATH) --backend DOMAIN [OPTIONS]
+       $0 (--frontend DOMAIN | --config-file PATH) (--check | --remove) [OPTIONS]
+       $0 --frontend DOMAIN (--test | --reload) [OPTIONS]
 
 Add a managed /socket.io reverse proxy to an existing nginx server block so a
 frontend on a different domain can reach Frappe realtime from its own origin.
 
 Required:
-  --frontend DOMAIN       Frontend public host (SSH target and nginx server_name)
-  --backend DOMAIN        Frappe backend host (Host / Origin / X-Frappe-Site-Name)
+  --frontend DOMAIN       Frontend host (SSH target and default nginx server_name)
+                          Required for SSH; use --config-file for local edits
+  --backend DOMAIN        Frappe backend host (required when applying the proxy)
 
 Options:
   --config NAME           nginx site name in sites-available
@@ -164,6 +167,19 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+missing=()
+if [[ -z "$CONFIG_FILE" && -z "$FRONTEND_DOMAIN" ]]; then
+  missing+=("--frontend is required (or use --config-file for local edits)")
+fi
+if [[ "$TEST_ONLY" -eq 0 && "$RELOAD_ONLY" -eq 0 && "$CHECK_ONLY" -eq 0 && "$REMOVE" -eq 0 && -z "$BACKEND_DOMAIN" ]]; then
+  missing+=("--backend is required to apply the proxy")
+fi
+if ((${#missing[@]})); then
+  printf 'Error: %s\n' "${missing[@]}" >&2
+  usage >&2
+  exit 1
+fi
+
 require_helper
 
 LOCAL_MODE=0
@@ -171,7 +187,6 @@ if [[ -n "$CONFIG_FILE" ]]; then
   LOCAL_MODE=1
   [ -f "$CONFIG_FILE" ] || fail "Config file not found: $CONFIG_FILE"
 else
-  [ -n "$FRONTEND_DOMAIN" ] || fail "--frontend is required"
   SSH_KEY="$(resolve_path "$SSH_KEY")"
   [ -f "$SSH_KEY" ] || fail "SSH key not found: $SSH_KEY"
   require_command ssh
@@ -210,10 +225,6 @@ if [[ "$CHECK_ONLY" -eq 1 ]]; then
     print_status "Managed Socket.IO block in $NGINX_CONFIG_FILE: $(remote_privileged "grep -qF '$BEGIN_MARKER' '$NGINX_CONFIG_FILE' && echo present || echo absent")"
   fi
   exit 0
-fi
-
-if [[ "$REMOVE" -eq 0 ]]; then
-  [ -n "$BACKEND_DOMAIN" ] || fail "--backend is required to apply the proxy"
 fi
 
 tmp_dir="$(mktemp -d)"

@@ -19,6 +19,8 @@ Production Actions runs on `production`: checkout v4, Java 17 Zulu/setup-java v4
 
 New development deployments default to the Google Play **Closed testing** track `alpha`, using the Fastlane lane `closedtest`. Verify that `alpha` is the intended closed track in Play Console before uploading. Use a different track ID only for an explicitly documented per-app exception. If the intended track is unavailable, stop; do not fall back to `internal` or `production`. Use `main_dev.dart` when the app has separate entrypoints; production stays `main_prod.dart`/`production`. Same-package tracks share signing, workflow concurrency, and strictly increasing version codes across all uploads. Tell testers that a same-package test build can replace their installed app and uses the development configuration.
 
+NCMS mobile's Android closed-testing workflow uses the latest-run policy in `github-actions-deployment.md`: a new run cancels the older run in the same group. Xcode Cloud has separate workflow settings.
+
 Xealth Employee/Admin use `./deploy` → `development`/`development-backup`, `--prod` → `production`/`production-backup`. `playstorerelease.sh development` selects `internaltest` lane (track `internal`); no argument remains production. No `internaltest` branch/flag. Employee development uses guarded ref/environment; production app ID stays unchanged. Admin development Android coexists with web, preserves production and legacy `release` behavior, and reuses `XEALTH_ADMIN_PLAY_CREDENTIALS_JSON` and signing identity. Employee secrets: `XEALTH_EMPLOYEE_ANDROID_KEYSTORE_BASE64`, `XEALTH_EMPLOYEE_ANDROID_KEY_PROPERTIES`, `XEALTH_EMPLOYEE_PLAY_CREDENTIALS_JSON`.
 
 ## Sign the app

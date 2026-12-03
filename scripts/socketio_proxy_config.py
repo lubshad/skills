@@ -240,16 +240,23 @@ def has_managed_block(text: str) -> bool:
     return bool(MANAGED_RE.search(text))
 
 
+class ArgumentParser(argparse.ArgumentParser):
+    def error(self, message: str) -> None:
+        self.print_help(sys.stderr)
+        self.exit(2, f"{self.prog}: error: {message}\n")
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
+    parser = ArgumentParser(
         prog="socketio_proxy_config.py",
         description="Insert, replace, or remove a managed Frappe Socket.IO nginx proxy.",
     )
-    subparsers = parser.add_subparsers(dest="action", required=True)
+    subparsers = parser.add_subparsers(title="required action", dest="action", required=True)
 
     apply_parser = subparsers.add_parser("apply", help="insert or replace the managed block")
     apply_parser.add_argument("--server-name", default="", help="target server_name (default: best block)")
-    apply_parser.add_argument("--backend-host", required=True, help="Frappe backend host for Host/Origin")
+    required = apply_parser.add_argument_group("required arguments")
+    required.add_argument("--backend-host", required=True, help="Frappe backend host for Host/Origin")
     apply_parser.add_argument("--backend-scheme", default="https", help="backend URL scheme (default: https)")
     apply_parser.add_argument(
         "--socket-target", default="http://127.0.0.1:9000", help="Socket.IO upstream base"

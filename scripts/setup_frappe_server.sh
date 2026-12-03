@@ -33,7 +33,7 @@ APT_PACKAGES="build-essential certbot curl git cron libfontconfig1 libffi-dev li
 usage() {
   cat <<'USAGE'
 Usage:
-  setup_frappe_server.sh --site SITE --admin-password PASS --mariadb-root-password PASS [options]
+  setup_frappe_server.sh --site SITE --admin-password PASS --mariadb-root-password PASS --ssl-email EMAIL [options]
 
 Run this script from your local machine. It SSHes into the remote server, creates the
 remote frappe Linux user if needed, and performs a full Frappe Bench setup there.
@@ -223,6 +223,15 @@ if [ -r /etc/os-release ]; then
       exit 1
       ;;
   esac
+fi
+
+# Numbered dpkg journal entries are what make APT report an interrupted run.
+if compgen -G '/var/lib/dpkg/updates/[0-9]*' >/dev/null; then
+  printf 'Interrupted dpkg operation detected. Resuming package configuration.\n'
+  if ! DEBIAN_FRONTEND=noninteractive dpkg --configure -a </dev/null; then
+    printf 'Package recovery failed. Resolve the error on the remote server with dpkg --configure -a as root, then rerun setup.\n' >&2
+    exit 1
+  fi
 fi
 EOF
 }
@@ -494,11 +503,18 @@ require_local_tools() {
 }
 
 require_values() {
-  [[ -n "$SITE_NAME" ]] || fail "--site is required"
+  local missing=()
+  [[ -n "$SITE_NAME" ]] || missing+=("--site is required")
+  [[ -n "$ADMIN_PASSWORD" ]] || missing+=("--admin-password is required")
+  [[ -n "$MARIADB_ROOT_PASSWORD" ]] || missing+=("--mariadb-root-password is required")
+  [[ -n "$SSL_EMAIL" ]] || missing+=("--ssl-email is required")
+  if ((${#missing[@]})); then
+    printf 'Error: %s\n' "${missing[@]}" >&2
+    usage >&2
+    exit 1
+  fi
+
   SSH_HOST="${SSH_HOST:-$SITE_NAME}"
-  [[ -n "$ADMIN_PASSWORD" ]] || fail "--admin-password is required"
-  [[ -n "$MARIADB_ROOT_PASSWORD" ]] || fail "--mariadb-root-password is required"
-  [[ -n "$SSL_EMAIL" ]] || fail "--ssl-email is required"
   [[ "$SWAP_SIZE_GB" =~ ^[1-9][0-9]*$ ]] || fail "--swap-size-gb must be a positive integer"
   [[ "$BENCH_DIR" == "/home/$BENCH_USER/"* || "$BENCH_DIR" == "/home/$BENCH_USER" ]] || {
     printf 'Warning: bench dir is outside /home/%s; verify ownership and service paths.\n' "$BENCH_USER" >&2
@@ -621,8 +637,8 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-resolve_frappe_branch
 require_values
+resolve_frappe_branch
 require_local_tools
 printf 'Using Frappe branch: %s\n' "$FRAPPE_BRANCH"
 
@@ -635,7 +651,7 @@ if [[ "$EXECUTE" -eq 0 ]]; then
   printf 'Site: %s\nBench: %s (%s user)\n\n' "$SITE_NAME" "$BENCH_DIR" "$BENCH_USER"
 
   printf '1. Prepare the server\n'
-  printf '   - Check for Ubuntu or Debian and install missing system packages.\n'
+  printf '   - Check for Ubuntu or Debian, resume interrupted package configuration if needed, and install missing system packages.\n'
   if [[ "$SETUP_SWAP" -eq 1 ]]; then
     printf '   - Configure %s GB of swap at %s if needed.\n' "$SWAP_SIZE_GB" "$SWAP_FILE"
   fi

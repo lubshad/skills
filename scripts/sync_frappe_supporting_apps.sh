@@ -14,14 +14,19 @@ EXCLUDES=(.git .github .env '.env.*' '*.pem' '*.key' '*.p12' '*.pfx'
 
 usage() {
   cat <<'EOF'
-Usage: sync_frappe_supporting_apps.sh --host HOST [apps] [options]
+Usage: sync_frappe_supporting_apps.sh --host HOST (--app NAME | --git-app URL --branch BRANCH) ... [options]
 
 Add or update supporting apps after server setup. Run locally.
 Dry-run by default (no SSH connection).
+
+Required:
+  --host HOST          SSH host (can differ from the site hostname)
+  Supply at least one app:
   --app NAME           Sync local <bench>/apps/NAME; repeatable
   --git-app HTTPS_URL  Add with bench get-app, or update a public Git app; repeatable
   --branch BRANCH      Required immediately after each --git-app URL
-  --host HOST          Required SSH host (not necessarily the site hostname)
+
+Options:
   --execute            Apply changes; otherwise print the plan
   --site SITE          Also install apps on this site and migrate it
   --ssh-user USER      Default: frappe (must own the Bench)
@@ -81,13 +86,26 @@ while (($#)); do
     *) fail "Unknown option: $1" ;;
   esac
 done
+missing=()
+[[ -n "$HOST" ]] || missing+=("--host is required")
+((${#KINDS[@]})) || missing+=("Supply at least one --app or --git-app")
+for i in "${!KINDS[@]}"; do
+  if [[ ${KINDS[$i]} == --git-app && -z ${BRANCHES[$i]} ]]; then
+    missing+=("--branch is required for app #$((i + 1)) (--git-app)")
+  fi
+done
+if ((${#missing[@]})); then
+  printf 'Error: %s\n' "${missing[@]}" >&2
+  usage >&2
+  exit 1
+fi
+
 [[ $HOST =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]] || fail '--host must be a hostname or IPv4 address'
 [[ $USER_NAME =~ ^[a-z_][a-z0-9_-]*$ ]] || fail 'Invalid SSH user'
 [[ $PORT =~ ^[0-9]{1,5}$ ]] && ((10#$PORT > 0 && 10#$PORT <= 65535)) || fail 'Invalid SSH port'
 [[ $BENCH =~ ^/[a-zA-Z0-9_./-]+$ && $BENCH != / && $BENCH != *'/../'* && $BENCH != */.. ]] || fail 'Invalid absolute Bench path'
 BENCH=${BENCH%/}
 [[ -z $SITE || $SITE =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]] || fail 'Invalid site name'
-((${#KINDS[@]})) || fail 'Supply at least one --app or --git-app'
 [[ -n $KEY || ! -f $LOCAL_BENCH/personal ]] || KEY="$LOCAL_BENCH/personal"
 [[ -z $KEY || -f $KEY ]] || fail "SSH key not found: $KEY"
 NAMES=()
@@ -98,7 +116,6 @@ for i in "${!KINDS[@]}"; do
   else
     [[ $source =~ ^https://[a-zA-Z0-9.-]+/[a-zA-Z0-9_./-]+$ && $source != *'/../'* ]] || fail 'Public Git apps require an HTTPS URL without credentials or query parameters'
     name=${source##*/}; name=${name%.git}
-    [[ -n ${BRANCHES[$i]} ]] || fail "--branch is required for $source"
     git check-ref-format --branch "${BRANCHES[$i]}" >/dev/null 2>&1 || fail 'Invalid Git branch'
   fi
   [[ $name =~ ^[a-z][a-z0-9_]*$ && $name != frappe ]] || fail "Invalid supporting app name: $name"
