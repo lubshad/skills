@@ -398,9 +398,12 @@ if [[ "$EXECUTE" -eq 1 ]]; then
     scp "${SCP_ARGS[@]}" "$REMOTE_USER@$REMOTE_HOST:$LATEST_CONFIG" "$LOCAL_CONFIG"
     chmod 600 "$LOCAL_CONFIG"
     CONFIG_ARGS=(--remote "$LOCAL_CONFIG" --local "$LOCAL_SITE_DIR/site_config.json")
-    for key in "${CONFIG_KEYS[@]}"; do
-      CONFIG_ARGS+=(--key "$key")
-    done
+    # Bash 3.2 treats an empty array expansion as unset under set -u.
+    if (( ${#CONFIG_KEYS[@]} > 0 )); then
+      for key in "${CONFIG_KEYS[@]}"; do
+        CONFIG_ARGS+=(--key "$key")
+      done
+    fi
     python3 "$SCRIPT_DIR/sync_site_config.py" validate "${CONFIG_ARGS[@]}" || \
       fail "Configuration validation failed. Repair the remote site configuration (for example a missing encryption_key), or rerun with --skip-config to keep the local configuration."
     CONFIG_DEST="$LOCAL_BACKUP_DIR/$(basename "$LATEST_CONFIG")"
