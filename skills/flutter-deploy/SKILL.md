@@ -19,6 +19,8 @@ Development uses `main_dev.dart`; production `main_prod.dart`. Admin web maps to
 
 ## Versions
 
+Every Flutter app's `./deploy` must bump and commit the app version before promoting a new release. Call a noninteractive version helper from `./deploy`, push the version commit to the source branch, and promote that same commit. Apply this rule to new and updated promotion scripts while preserving each app's deployment targets. A retry of an unfinished promotion reuses its version commit.
+
 Parse one exact `version: x.y.z+n` in app `pubspec.yaml`; support noninteractive major/minor/patch/build, default patch, and increment build in every mode. `--dry-run` changes nothing. Use portable macOS/Linux `sed -i.bak`; malformed/missing version fails clearly. Templates: `reference/deploy`, `reference/version_increment.sh`; examples: `./deploy`, `./deploy build`, `./deploy patch --message "chore: production release"`.
 
 Before iOS promotion compare approved App Store marketing/build versions: closed/approved trains need higher `x.y.z`, not only `n` (ITMS-90186/90062). If already manually bumped, avoid a second marketing bump; use build mode only with an open new train or coordinate the version change.

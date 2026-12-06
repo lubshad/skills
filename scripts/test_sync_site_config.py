@@ -1,6 +1,7 @@
 """Isolated checks; never contact a server or restore a real site."""
 
 import base64
+import gzip
 import importlib.util
 import json
 import os
@@ -95,26 +96,60 @@ class ConfigSyncTests(unittest.TestCase):
 			self.assertEqual(list(root.iterdir()), [key])
 
 	def test_mocked_restore_sequence(self) -> None:
-		for existing in [False, True]:
-			with self.subTest(existing=existing), tempfile.TemporaryDirectory() as directory:
+		for mode in ["new-site", "database-only", "with-files", "missing-archive", "failed-migrate"]:
+			with self.subTest(mode=mode), tempfile.TemporaryDirectory() as directory:
 				root = Path(directory)
 				bin_dir = root / "bin"
 				bin_dir.mkdir()
 				(root / "key").touch()
 				local = root / "sites/local.test/site_config.json"
-				if existing:
+				(root / "sites").mkdir()
+				uploads = local.parent / "public/files"
+				if mode != "new-site":
 					local.parent.mkdir(parents=True)
 					local.write_text('{"db_name":"local"}')
+					uploads.mkdir(parents=True)
+					(uploads / "local.txt").write_text("keep unless syncing files")
+				remote = root / "remote/sites/example.test"
+				backups = remote / "private/backups"
+				backups.mkdir(parents=True)
+				prefix = "20260101_060000-example_test-"
+				(backups / f"{prefix}database.sql.gz").write_bytes(gzip.compress(b"fixture"))
+				(backups / f"{prefix}site_config_backup.json").write_text(
+					json.dumps({"encryption_key": KEY, "db_name": "production"})
+				)
+				(backups / "20260101_120000-example_test-database.sql.gz").touch()
+				(backups / "20260101_180000-example_test-database.sql.gz").write_bytes(gzip.compress(b"unpaired"))
+				for folder in ["public", "private"]:
+					files = remote / folder / "files"
+					files.mkdir(parents=True)
+					(files / "remote.txt").write_text(folder)
 				commands = {
 					"pgrep": "exit 0",
-					"ssh": "case \"$*\" in *database.sql.gz*) printf '/remote/20260101-example_test-database.sql.gz\\n';; esac",
+					"ssh": '''command="${@: -1}"
+bash -c "${command/bash -lc /bash -c }"''',
 					"scp": '''source="${@: -2:1}"
 destination="${@: -1}"
-case "$source" in
-*site_config_backup.json) printf '%s' "$REMOTE_JSON" > "$destination";;
-*) touch "$destination/$(basename "$source")";;
-esac''',
+cp -- "${source#*:}" "$destination"''',
 					"bench": '''printf '%s\\n' "$*" >> "$MOCK_ROOT/events"
+if [[ "$*" == *get_backup_path ]]; then
+  printf './%s/private/backups\\n' "$2"
+fi
+if [[ "$3" == backup ]]; then
+  shift 4
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --backup-path-db) cp sites/example.test/private/backups/20260101_060000-example_test-database.sql.gz "$2";;
+      --backup-path-conf) cp sites/example.test/private/backups/20260101_060000-example_test-site_config_backup.json "$2";;
+      --backup-path-files) tar -cf "$2" -C sites ./example.test/public/files;;
+      --backup-path-private-files)
+        if [[ "$MODE" != missing-archive ]]; then
+          tar -cf "$2" -C sites ./example.test/private/files
+        fi;;
+    esac
+    shift 2
+  done
+fi
 if [[ "$1" == new-site ]]; then
   mkdir -p "$MOCK_ROOT/sites/local.test"
   printf '{"db_name":"local"}' > "$MOCK_ROOT/sites/local.test/site_config.json"
@@ -124,16 +159,41 @@ if [[ "$*" == *restore* ]]; then
 fi
 if [[ "$*" == *migrate* ]]; then
   python3 -c 'import json,os; assert json.load(open(os.environ["MOCK_ROOT"]+"/sites/local.test/site_config.json"))["encryption_key"]'
+  [[ "$MODE" != failed-migrate ]] || exit 3
 fi''',
 				}
 				for name, body in commands.items():
 					path = bin_dir / name
 					path.write_text("#!/usr/bin/env bash\nset -e\n" + body + "\n")
 					path.chmod(0o700)
-				env = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}", "MOCK_ROOT": directory, "REMOTE_JSON": json.dumps({"encryption_key": KEY, "db_name": "production"})}
-				result = subprocess.run(["bash", str(SCRIPT), "--execute", "--skip-backup", "--skip-files", "--remote-site", "example.test", "--local-site", "local.test", "--local-bench", directory, "--ssh-key", str(root / "key"), "--mariadb-root-username", "root", "--mariadb-root-password", "fixture"], env=env, capture_output=True, text=True)
+				env = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}", "MOCK_ROOT": directory, "MODE": mode}
+				options = ["--with-files"] if mode in {"with-files", "missing-archive"} else []
+				result = subprocess.run(["bash", str(SCRIPT), "--execute", *options, "--remote-site", "example.test", "--remote-bench", str(root / "remote"), "--local-site", "local.test", "--local-bench", directory, "--ssh-key", str(root / "key"), "--mariadb-root-username", "root", "--mariadb-root-password", "fixture"], env=env, capture_output=True, text=True)
+				events = (root / "events").read_text()
+				if mode in {"missing-archive", "failed-migrate"}:
+					self.assertNotEqual(result.returncode, 0)
+					self.assertNotIn("delete_temp_backups", events)
+					if mode == "missing-archive":
+						self.assertNotIn(" restore ", events)
+						self.assertTrue((uploads / "local.txt").is_file())
+					continue
 				self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
 				self.assertEqual(json.loads(local.read_text()), {"db_name": "local", "encryption_key": KEY})
+				self.assertTrue(events.endswith("--site local.test execute frappe.utils.backups.delete_temp_backups\n"))
+				saved = local.parent / "private/backups"
+				if mode == "with-files":
+					self.assertEqual((uploads / "remote.txt").read_text(), "public")
+					self.assertEqual((local.parent / "private/files/remote.txt").read_text(), "private")
+					self.assertFalse((uploads / "local.txt").exists())
+					self.assertEqual(len(list(saved.glob("*"))), 4)
+					self.assertIn(" backup --with-files ", events)
+				else:
+					self.assertNotIn(" backup ", events)
+					self.assertEqual(sorted(p.name for p in saved.iterdir()), [
+						f"{prefix}database.sql.gz", f"{prefix}site_config_backup.json",
+					])
+					if mode == "database-only":
+						self.assertTrue((uploads / "local.txt").is_file())
 
 
 if __name__ == "__main__":

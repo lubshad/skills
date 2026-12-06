@@ -18,8 +18,12 @@ Prefer `.agents/scripts/sync_server_data.sh` for any site. It is parameterized, 
 .agents/scripts/sync_server_data.sh \
   --host HOST --remote-site SITE --local-site SITE
 
-# Execute
+# Execute using the latest existing backup
 .agents/scripts/sync_server_data.sh --execute \
+  --host HOST --remote-site SITE --local-site SITE
+
+# Take a fresh server backup and include public/private uploads
+.agents/scripts/sync_server_data.sh --execute --with-files \
   --host HOST --remote-site SITE --local-site SITE
 ```
 
@@ -29,7 +33,16 @@ The script auto-detects bench root by walking up from its location looking for `
 
 Key defaults: `--remote-user frappe`, `--remote-bench /home/frappe/frappe-bench`, `--ssh-key <bench_root>/personal`, `--admin-password admin`. The MariaDB administrative username and password are prompted interactively before sync work starts; pass `--mariadb-root-username` and `--mariadb-root-password` to skip the prompts.
 
-Flags: `--skip-files`, `--skip-backup`, `--ssh-port`, `--remote-user`, `--remote-bench`, `--admin-password`, `--mariadb-root-username`, `--mariadb-root-password`.
+By default, reuse the newest complete database/config pair and leave local
+uploads untouched. `--with-files` generates a new backup and restores files
+from that same run. `--skip-files` and `--skip-backup` are compatible with the
+database-only default.
+
+Downloads use the local site's Frappe backup directory (`private/backups` by
+default). After restore, migration, and cache clearing succeed, run Frappe's
+local backup cleanup using `keep_backups_for_hours` (default: 23 hours).
+Leave remote retention to Frappe. Existing downloads under `sites/backups/`
+are not moved or pruned.
 
 ### Site Configuration Sync
 
@@ -111,7 +124,7 @@ If omitted, `bench` prompts interactively for the MariaDB root password.
 
 ## Script Pattern
 
-For site sync scripts (applies to both reusable and per-site):
+For older per-site sync scripts:
 
 - Start with `#!/usr/bin/env bash`
 - Prefer `set -euo pipefail`

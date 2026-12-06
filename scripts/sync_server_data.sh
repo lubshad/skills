@@ -25,22 +25,22 @@ REMOTE_BENCH_PATH=""
 LOCAL_BENCH_PATH="$BENCH_ROOT"
 REMOTE_SITE=""
 LOCAL_SITE=""
-WITH_FILES=1
-SKIP_BACKUP=0
+WITH_FILES=0
+REUSE_ONLY=0
 SYNC_CONFIG=1
 CONFIG_KEYS=()
 ADMIN_PASSWORD="admin"
 MARIADB_ROOT_USERNAME=""
 MARIADB_ROOT_PASSWORD=""
-RETENTION_DAYS="30"
 
 usage() {
   cat <<'USAGE'
 Usage:
   sync_server_data.sh --remote-site SITE --local-site SITE [options]
 
-Sync a remote Frappe site to a local bench site. Downloads the latest remote backup,
-restores it locally, and re-extracts public/private files.
+Sync a remote Frappe site from the latest existing database/config backup.
+With --with-files, take a fresh remote backup and also restore uploaded files.
+Downloads go into the local site's private/backups directory by default.
 
 Defaults to dry-run. Add --execute to run.
 
@@ -57,8 +57,9 @@ Options:
   --ssh-port PORT           SSH port (default: 22)
   --remote-bench PATH       Remote bench path (default: /home/frappe/frappe-bench)
   --local-bench PATH        Local bench root (default: auto-detected from script location)
-  --skip-files              Skip public/private file sync
-  --skip-backup             Skip remote backup (use existing latest backup)
+  --with-files              Take a fresh remote backup and restore uploaded files
+  --skip-files              Use database/config only (default)
+  --skip-backup             Reuse an existing database backup (default)
   --skip-config             Retain local configuration (skip encryption key sync)
   --config-key KEY          Also sync this application setting (repeatable)
   --admin-password PASS     Local admin password for new site (default: admin)
@@ -66,7 +67,6 @@ Options:
                             Local MariaDB administrator username (omit to be prompted)
   --mariadb-root-password PASS
                             Local MariaDB administrator password (omit to be prompted)
-  --retention-days DAYS     Keep backup files from the last DAYS days (default: 30)
   -h, --help                Show this help
 
 Examples:
@@ -86,33 +86,6 @@ quote() {
 
 ssh_target() {
   printf '%s@%s' "$REMOTE_USER" "$REMOTE_HOST"
-}
-
-ssh_args() {
-  local args=(-p "$SSH_PORT")
-  if [[ -n "$SSH_KEY" ]]; then
-    args+=(-i "$SSH_KEY")
-  fi
-  printf '%q ' "${args[@]}"
-}
-
-remote_shell() {
-  local description="$1"
-  local command="$2"
-  local target
-  target="$(ssh_target)"
-
-  if [[ "$EXECUTE" -eq 1 ]]; then
-    printf '+ %s\n' "$description"
-    local args=(-p "$SSH_PORT")
-    if [[ -n "$SSH_KEY" ]]; then
-      args+=(-i "$SSH_KEY")
-    fi
-    ssh "${args[@]}" "$target" "bash -lc $(quote "$command")"
-  else
-    printf '[dry-run] %s\n' "$description"
-    printf '  ssh %s%s %s\n' "$(ssh_args)" "$target" "$command"
-  fi
 }
 
 remote_capture() {
@@ -230,8 +203,12 @@ while [[ $# -gt 0 ]]; do
       WITH_FILES=0
       shift
       ;;
+    --with-files)
+      WITH_FILES=1
+      shift
+      ;;
     --skip-backup)
-      SKIP_BACKUP=1
+      REUSE_ONLY=1
       shift
       ;;
     --skip-config)
@@ -256,8 +233,7 @@ while [[ $# -gt 0 ]]; do
       shift 2
       ;;
     --retention-days)
-      RETENTION_DAYS="${2:-}"
-      shift 2
+      fail "Set keep_backups_for_hours in the local Frappe configuration instead of --retention-days"
       ;;
     -h|--help)
       usage
@@ -274,13 +250,17 @@ if [[ -z "$REMOTE_HOST" ]]; then
 fi
 
 require_values
+[[ "$REMOTE_SITE" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]*$ && "$LOCAL_SITE" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]*$ ]] || \
+  fail "Remote and local sites must be site names, not paths"
+if [[ "$WITH_FILES" -eq 1 && "$REUSE_ONLY" -eq 1 ]]; then
+  fail "--with-files takes a fresh backup and cannot be combined with --skip-backup"
+fi
 if [[ "$SYNC_CONFIG" -eq 0 && ${#CONFIG_KEYS[@]} -gt 0 ]]; then
   fail "--config-key cannot be combined with --skip-config"
 fi
 if [[ "$SYNC_CONFIG" -eq 1 ]]; then
   command -v python3 >/dev/null 2>&1 || fail "python3 is required for configuration sync"
 fi
-[[ "$RETENTION_DAYS" =~ ^[1-9][0-9]*$ ]] || fail "--retention-days must be a positive whole number"
 
 if [[ -z "$MARIADB_ROOT_USERNAME" ]]; then
   printf 'MySQL administrative username: ' >&2
@@ -313,7 +293,6 @@ if [[ ! -f "$SSH_KEY" ]]; then
   fail "SSH key not found: $SSH_KEY"
 fi
 
-LOCAL_BACKUP_DIR="$LOCAL_BENCH_PATH/sites/backups/$REMOTE_SITE"
 LOCAL_SITE_DIR="$LOCAL_BENCH_PATH/sites/$LOCAL_SITE"
 
 if [[ "$EXECUTE" -eq 0 ]]; then
@@ -326,116 +305,97 @@ printf 'Remote: %s@%s (%s)\n' "$REMOTE_USER" "$REMOTE_HOST" "$REMOTE_SITE"
 printf 'Local : %s\n' "$LOCAL_SITE"
 printf '=======================================\n'
 
-local_exec "Creating backup directory: $LOCAL_BACKUP_DIR" "mkdir -p $(quote "$LOCAL_BACKUP_DIR")"
-
-local_exec "Ensuring bench is running" "
-  if ! pgrep -f 'bench start' >/dev/null 2>&1; then
-    bench start >/dev/null 2>&1 &
-    sleep 5
-  fi
-"
-
-if [[ $SKIP_BACKUP -eq 0 ]]; then
-  REMOTE_BACKUP_CMD="bench --site $(quote "$REMOTE_SITE") backup"
-  if [[ $WITH_FILES -eq 1 ]]; then
-    REMOTE_BACKUP_CMD="$REMOTE_BACKUP_CMD --with-files"
-  fi
-  remote_shell "Taking backup on remote: $REMOTE_SITE" "cd $REMOTE_BENCH_PATH && $REMOTE_BACKUP_CMD"
-fi
-
 BACKUP_SSH_TARGET="$(ssh_target)"
-printf '\nFetching latest backup file list from %s (site: %s)...\n' "$BACKUP_SSH_TARGET" "$REMOTE_SITE"
-LATEST_DB=""
-LATEST_PUBLIC=""
-LATEST_PRIVATE=""
-LATEST_CONFIG=""
-
-if [[ "$EXECUTE" -eq 1 ]]; then
-  LATEST_DB="$(remote_capture "ls -t $REMOTE_BENCH_PATH/sites/$REMOTE_SITE/private/backups/*database.sql.gz 2>/dev/null | head -1")" || fail "Could not list database backups on $BACKUP_SSH_TARGET"
-  LATEST_PUBLIC="$(remote_capture "ls -t $REMOTE_BENCH_PATH/sites/$REMOTE_SITE/private/backups/*-files.tar 2>/dev/null | grep -v 'private-files' | head -1")" || fail "Could not list public file backups on $BACKUP_SSH_TARGET"
-  LATEST_PRIVATE="$(remote_capture "ls -t $REMOTE_BENCH_PATH/sites/$REMOTE_SITE/private/backups/*-private-files.tar 2>/dev/null | head -1")" || fail "Could not list private file backups on $BACKUP_SSH_TARGET"
-else
-  printf '[dry-run] Would fetch latest backup files from remote:\n'
-  printf '  ssh %s%s ls -t %s/sites/%s/private/backups/*database.sql.gz | head -1\n' "$(ssh_args)" "$BACKUP_SSH_TARGET" "$REMOTE_BENCH_PATH" "$REMOTE_SITE"
-  printf '  ssh %s%s ls -t %s/sites/%s/private/backups/*-files.tar | grep -v private-files | head -1\n' "$(ssh_args)" "$BACKUP_SSH_TARGET" "$REMOTE_BENCH_PATH" "$REMOTE_SITE"
-  printf '  ssh %s%s ls -t %s/sites/%s/private/backups/*-private-files.tar | head -1\n' "$(ssh_args)" "$BACKUP_SSH_TARGET" "$REMOTE_BENCH_PATH" "$REMOTE_SITE"
-fi
-
-printf 'DB: %s\n' "${LATEST_DB:-NOT FOUND (dry-run)}"
-printf 'PUBLIC: %s\n' "${LATEST_PUBLIC:-NOT FOUND (dry-run)}"
-printf 'PRIVATE: %s\n' "${LATEST_PRIVATE:-NOT FOUND (dry-run)}"
-
-if [[ "$EXECUTE" -eq 1 && -z "${LATEST_DB:-}" ]]; then
-  fail "No DB backup found on remote."
-fi
-
-if [[ "$SYNC_CONFIG" -eq 1 ]]; then
-  if [[ "$EXECUTE" -eq 1 ]]; then
-    LATEST_CONFIG="${LATEST_DB%database.sql.gz}site_config_backup.json"
-    if remote_capture "test -f $(quote "$LATEST_CONFIG")"; then
-      :
-    elif [[ $? -eq 1 ]]; then
-      fail "No configuration backup matching the database backup. Use --skip-config to explicitly retain local configuration."
-    else
-      fail "Could not check the configuration backup on $BACKUP_SSH_TARGET"
-    fi
-  else
-    printf '[dry-run] Would download and validate the configuration paired with the database; sync encryption_key and explicitly selected keys.\n'
-  fi
-fi
-
-printf '\nDownloading backups...\n'
 SCP_ARGS=(-P "$SSH_PORT")
 if [[ -n "$SSH_KEY" ]]; then
   SCP_ARGS+=(-i "$SSH_KEY")
 fi
 
-if [[ "$EXECUTE" -eq 1 ]]; then
+if [[ "$EXECUTE" -eq 0 ]]; then
+  if [[ "$WITH_FILES" -eq 1 ]]; then
+    printf '[dry-run] Would take a fresh remote backup with --with-files and restore both upload archives.\n'
+  else
+    printf '[dry-run] Would reuse the latest existing remote database backup; local uploads would stay untouched.\n'
+  fi
   if [[ "$SYNC_CONFIG" -eq 1 ]]; then
-    # Create securely before scp so secrets never land in a world-readable file.
-    LOCAL_CONFIG="$(mktemp "$LOCAL_BACKUP_DIR/.site-config-download.XXXXXX")"
-    trap 'rm -f -- "${LOCAL_CONFIG:-}"' EXIT
-    scp "${SCP_ARGS[@]}" "$REMOTE_USER@$REMOTE_HOST:$LATEST_CONFIG" "$LOCAL_CONFIG"
-    chmod 600 "$LOCAL_CONFIG"
-    CONFIG_ARGS=(--remote "$LOCAL_CONFIG" --local "$LOCAL_SITE_DIR/site_config.json")
-    # Bash 3.2 treats an empty array expansion as unset under set -u.
-    if (( ${#CONFIG_KEYS[@]} > 0 )); then
-      for key in "${CONFIG_KEYS[@]}"; do
-        CONFIG_ARGS+=(--key "$key")
-      done
-    fi
-    python3 "$SCRIPT_DIR/sync_site_config.py" validate "${CONFIG_ARGS[@]}" || \
-      fail "Configuration validation failed. Repair the remote site configuration (for example a missing encryption_key), or rerun with --skip-config to keep the local configuration."
-    CONFIG_DEST="$LOCAL_BACKUP_DIR/$(basename "$LATEST_CONFIG")"
-    mv -f -- "$LOCAL_CONFIG" "$CONFIG_DEST"
-    LOCAL_CONFIG="$CONFIG_DEST"
-    trap - EXIT
-    CONFIG_ARGS[1]="$LOCAL_CONFIG"
+    printf '[dry-run] Would download and validate the configuration paired with the database.\n'
   fi
-  scp "${SCP_ARGS[@]}" "$REMOTE_USER@$REMOTE_HOST:$LATEST_DB" "$LOCAL_BACKUP_DIR/"
-
-  if [[ -n "${LATEST_PUBLIC:-}" ]]; then
-    scp "${SCP_ARGS[@]}" "$REMOTE_USER@$REMOTE_HOST:$LATEST_PUBLIC" "$LOCAL_BACKUP_DIR/"
-  fi
-
-  if [[ -n "${LATEST_PRIVATE:-}" ]]; then
-    scp "${SCP_ARGS[@]}" "$REMOTE_USER@$REMOTE_HOST:$LATEST_PRIVATE" "$LOCAL_BACKUP_DIR/"
-  fi
-else
-  printf '[dry-run] Would download:\n'
-  printf '  scp -P %s -i %s %s@%s:%s %s/\n' "$SSH_PORT" "$SSH_KEY" "$REMOTE_USER" "$REMOTE_HOST" "$LATEST_DB" "$LOCAL_BACKUP_DIR"
-  [[ -n "${LATEST_PUBLIC:-}" ]] && printf '  scp -P %s -i %s %s@%s:%s %s/\n' "$SSH_PORT" "$SSH_KEY" "$REMOTE_USER" "$REMOTE_HOST" "$LATEST_PUBLIC" "$LOCAL_BACKUP_DIR"
-  [[ -n "${LATEST_PRIVATE:-}" ]] && printf '  scp -P %s -i %s %s@%s:%s %s/\n' "$SSH_PORT" "$SSH_KEY" "$REMOTE_USER" "$REMOTE_HOST" "$LATEST_PRIVATE" "$LOCAL_BACKUP_DIR"
+  printf '[dry-run] Would save downloads in the local Frappe backup directory (default: %s/private/backups).\n' "$LOCAL_SITE_DIR"
+  printf '[dry-run] Would restore the local database, migrate, clear cache, then run Frappe backup cleanup (default: 23 hours).\n'
+  exit 0
 fi
 
-LOCAL_DB=""
-LOCAL_PUBLIC=""
-LOCAL_PRIVATE=""
+REMOTE_CONTEXT="cd $(quote "$REMOTE_BENCH_PATH") && backup_dir=\$(bench --site $(quote "$REMOTE_SITE") execute frappe.utils.backups.get_backup_path) && [[ -n \"\$backup_dir\" ]] || exit 1
+[[ \"\$backup_dir\" = /* ]] || backup_dir=\"\$PWD/sites/\$backup_dir\""
 
-if [[ "$EXECUTE" -eq 1 ]]; then
-  LOCAL_DB="$LOCAL_BACKUP_DIR/$(basename "$LATEST_DB")"
-  LOCAL_PUBLIC="$(find "$LOCAL_BACKUP_DIR" -maxdepth 1 -name '*-files.tar' ! -name '*private-files*' -print 2>/dev/null | xargs -r ls -t 2>/dev/null | head -1)" || true
-  LOCAL_PRIVATE="$(find "$LOCAL_BACKUP_DIR" -maxdepth 1 -name '*-private-files.tar' -print 2>/dev/null | xargs -r ls -t 2>/dev/null | head -1)" || true
+if [[ "$WITH_FILES" -eq 1 ]]; then
+  printf '+ Taking fresh backup with files on %s\n' "$BACKUP_SSH_TARGET"
+  # Explicit filenames identify this invocation, even if scheduled backups overlap.
+  REMOTE_BACKUP_CMD="$REMOTE_CONTEXT
+set -e
+umask 077
+mkdir -p -- \"\$backup_dir\"
+prefix=\"\$backup_dir/\$(date +%Y%m%d_%H%M%S)_\$\$-$(quote "${REMOTE_SITE//./_}")-\"
+bench --site $(quote "$REMOTE_SITE") backup --with-files \
+  --backup-path-db \"\${prefix}database.sql.gz\" \
+  --backup-path-conf \"\${prefix}site_config_backup.json\" \
+  --backup-path-files \"\${prefix}files.tar\" \
+  --backup-path-private-files \"\${prefix}private-files.tar\" >&2
+printf '%s\n' \"\$prefix\""
+  SSH_ARGS=(-p "$SSH_PORT" -i "$SSH_KEY")
+  BACKUP_PREFIX="$(ssh -n "${SSH_ARGS[@]}" "$BACKUP_SSH_TARGET" "bash -lc $(quote "$REMOTE_BACKUP_CMD")")" || \
+    fail "Could not take a fresh backup with files on $BACKUP_SSH_TARGET"
+else
+  printf '+ Finding the latest existing backup on %s\n' "$BACKUP_SSH_TARGET"
+  BACKUP_PREFIX="$(remote_capture "$REMOTE_CONTEXT
+export LC_ALL=C
+shopt -s nullglob
+backups=(\"\$backup_dir\"/*-$(quote "${REMOTE_SITE//./_}")-database.sql.gz)
+for ((i=\${#backups[@]}-1; i>=0; i--)); do
+  db=\${backups[i]}
+  prefix=\${db%database.sql.gz}
+  [[ -s \"\$db\" ]] || continue
+  if [[ $SYNC_CONFIG -eq 0 || -s \"\${prefix}site_config_backup.json\" ]]; then
+    printf '%s\n' \"\$prefix\"
+    break
+  fi
+done")" || fail "Could not list existing backups on $BACKUP_SSH_TARGET"
+fi
+[[ "$BACKUP_PREFIX" = /* && "$BACKUP_PREFIX" = *- && "$BACKUP_PREFIX" != *$'\n'* ]] || \
+  fail "No usable database backup found. Check for a complete backup and matching site configuration."
+
+# Stage downloads privately before starting a local restore or creating a site.
+STAGING_DIR="$(mktemp -d "$LOCAL_BENCH_PATH/sites/.sync-download.XXXXXX")"
+trap 'rm -rf -- "$STAGING_DIR"' EXIT
+download_backup() {
+  local remote_path="${BACKUP_PREFIX}$1" destination
+  destination="$STAGING_DIR/$(basename "$remote_path")"
+  scp "${SCP_ARGS[@]}" "$BACKUP_SSH_TARGET:$remote_path" "$destination" >&2 || \
+    fail "Could not download the matching $1 backup"
+  [[ -s "$destination" ]] || fail "Downloaded $1 backup is empty"
+  chmod 600 "$destination"
+  printf '%s\n' "$destination"
+}
+
+LOCAL_DB="$(download_backup database.sql.gz)"
+gzip -t -- "$LOCAL_DB" || fail "Database backup is not a readable gzip file"
+if [[ "$SYNC_CONFIG" -eq 1 ]]; then
+  LOCAL_CONFIG="$(download_backup site_config_backup.json)"
+  CONFIG_ARGS=(--remote "$LOCAL_CONFIG" --local "$LOCAL_SITE_DIR/site_config.json")
+  if (( ${#CONFIG_KEYS[@]} > 0 )); then
+    for key in "${CONFIG_KEYS[@]}"; do
+      CONFIG_ARGS+=(--key "$key")
+    done
+  fi
+  python3 "$SCRIPT_DIR/sync_site_config.py" validate "${CONFIG_ARGS[@]}" || \
+    fail "Configuration validation failed. Repair the remote configuration or use --skip-config to retain the local configuration."
+fi
+if [[ "$WITH_FILES" -eq 1 ]]; then
+  LOCAL_PUBLIC="$(download_backup files.tar)"
+  LOCAL_PRIVATE="$(download_backup private-files.tar)"
+  mkdir -- "$STAGING_DIR/public" "$STAGING_DIR/private"
+  tar -xf "$LOCAL_PUBLIC" -C "$STAGING_DIR/public" --strip-components 4
+  tar -xf "$LOCAL_PRIVATE" -C "$STAGING_DIR/private" --strip-components 4
 fi
 
 DATABASE_ADMIN_FLAGS="--mariadb-root-username $(quote "$MARIADB_ROOT_USERNAME")"
@@ -443,56 +403,60 @@ if [[ -n "$MARIADB_ROOT_PASSWORD" ]]; then
   DATABASE_ADMIN_FLAGS="$DATABASE_ADMIN_FLAGS --mariadb-root-password $(quote "$MARIADB_ROOT_PASSWORD")"
 fi
 
-if [[ ! -d "$LOCAL_SITE_DIR" ]]; then
+local_exec "Ensuring bench is running" "
+  cd $(quote "$LOCAL_BENCH_PATH")
+  if ! pgrep -f 'bench start' >/dev/null 2>&1; then
+    bench start >/dev/null 2>&1 &
+    sleep 5
+  fi
+"
+
+if [[ ! -f "$LOCAL_SITE_DIR/site_config.json" ]]; then
   local_exec "Creating local site: $LOCAL_SITE" "cd $(quote "$LOCAL_BENCH_PATH") && bench new-site $(quote "$LOCAL_SITE") --admin-password $(quote "$ADMIN_PASSWORD") $DATABASE_ADMIN_FLAGS"
 fi
 
+LOCAL_BACKUP_DIR="$(cd "$LOCAL_BENCH_PATH" && bench --site "$LOCAL_SITE" execute frappe.utils.backups.get_backup_path)" || \
+  fail "Could not resolve the local Frappe backup directory"
+[[ -n "$LOCAL_BACKUP_DIR" && "$LOCAL_BACKUP_DIR" != *$'\n'* ]] || fail "Invalid local Frappe backup directory"
+if [[ "$LOCAL_BACKUP_DIR" != /* ]]; then
+  LOCAL_BACKUP_DIR="$LOCAL_BENCH_PATH/sites/$LOCAL_BACKUP_DIR"
+fi
+mkdir -p -- "$LOCAL_BACKUP_DIR"
+printf '+ Saving backups in %s\n' "$LOCAL_BACKUP_DIR"
+mv -f -- "$LOCAL_DB" "$LOCAL_BACKUP_DIR/"
+LOCAL_DB="$LOCAL_BACKUP_DIR/$(basename "$LOCAL_DB")"
+
 if [[ "$SYNC_CONFIG" -eq 1 ]]; then
-  if [[ "$EXECUTE" -eq 1 ]]; then
-    python3 "$SCRIPT_DIR/sync_site_config.py" backup "${CONFIG_ARGS[@]}"
-  else
-    printf '[dry-run] Would back up local site_config.json before database restore and merge selected keys afterward.\n'
-  fi
+  mv -f -- "$LOCAL_CONFIG" "$LOCAL_BACKUP_DIR/"
+  CONFIG_ARGS[1]="$LOCAL_BACKUP_DIR/$(basename "$LOCAL_CONFIG")"
+  python3 "$SCRIPT_DIR/sync_site_config.py" backup "${CONFIG_ARGS[@]}"
+fi
+if [[ "$WITH_FILES" -eq 1 ]]; then
+  mv -f -- "$LOCAL_PUBLIC" "$LOCAL_PRIVATE" "$LOCAL_BACKUP_DIR/"
 fi
 
-if [[ "$EXECUTE" -eq 1 && -n "${LOCAL_DB:-}" ]]; then
-  local_exec "Restoring database to $LOCAL_SITE" "cd $(quote "$LOCAL_BENCH_PATH") && bench --site $(quote "$LOCAL_SITE") restore $(quote "$LOCAL_DB") $DATABASE_ADMIN_FLAGS"
-fi
+local_exec "Restoring database to $LOCAL_SITE" "cd $(quote "$LOCAL_BENCH_PATH") && bench --site $(quote "$LOCAL_SITE") restore $(quote "$LOCAL_DB") $DATABASE_ADMIN_FLAGS"
 
-if [[ "$SYNC_CONFIG" -eq 1 && "$EXECUTE" -eq 1 ]]; then
+if [[ "$SYNC_CONFIG" -eq 1 ]]; then
   python3 "$SCRIPT_DIR/sync_site_config.py" apply "${CONFIG_ARGS[@]}"
 fi
 
-local_exec "Cleaning old files directories" "
-  rm -rf $(quote "$LOCAL_SITE_DIR/public/files")
-  rm -rf $(quote "$LOCAL_SITE_DIR/private/files")
-  rm -rf $(quote "$LOCAL_SITE_DIR/public/$REMOTE_SITE")
-  rm -rf $(quote "$LOCAL_SITE_DIR/private/$REMOTE_SITE")
-"
-
-local_exec "Creating fresh files directories" "
-  mkdir -p $(quote "$LOCAL_SITE_DIR/public/files")
-  mkdir -p $(quote "$LOCAL_SITE_DIR/private/files")
-"
-
-if [[ $WITH_FILES -eq 1 && -n "${LOCAL_PUBLIC:-}" ]]; then
-  local_exec "Extracting public files" "tar -xf $(quote "$LOCAL_PUBLIC") -C $(quote "$LOCAL_SITE_DIR/public/files/") --strip-components 4"
-fi
-
-if [[ $WITH_FILES -eq 1 && -n "${LOCAL_PRIVATE:-}" ]]; then
-  local_exec "Extracting private files" "tar -xf $(quote "$LOCAL_PRIVATE") -C $(quote "$LOCAL_SITE_DIR/private/files/") --strip-components 4"
+if [[ "$WITH_FILES" -eq 1 ]]; then
+  for folder in public private; do
+    mkdir -p -- "$LOCAL_SITE_DIR/$folder"
+    rm -rf -- "$LOCAL_SITE_DIR/$folder/files"
+    if [[ "$REMOTE_SITE" != files && "$REMOTE_SITE" != backups ]]; then
+      rm -rf -- "$LOCAL_SITE_DIR/$folder/$REMOTE_SITE"
+    fi
+    mv -- "$STAGING_DIR/$folder" "$LOCAL_SITE_DIR/$folder/files"
+  done
 fi
 
 local_exec "Running migrate on $LOCAL_SITE" "cd $(quote "$LOCAL_BENCH_PATH") && bench --site $(quote "$LOCAL_SITE") migrate"
 local_exec "Clearing cache on $LOCAL_SITE" "cd $(quote "$LOCAL_BENCH_PATH") && bench --site $(quote "$LOCAL_SITE") clear-cache"
 
-# Only prune backups after the selected backup has been restored successfully.
-BACKUP_NAMES="\\( -name '*database.sql.gz' -o -name '*-files.tar' -o -name '*-private-files.tar' -o -name '*-site_config_backup.json' \\)"
-REMOTE_BACKUP_DIR="$REMOTE_BENCH_PATH/sites/$REMOTE_SITE/private/backups"
-REMOTE_CLEANUP_CMD="find $(quote "$REMOTE_BACKUP_DIR") -maxdepth 1 -type f $BACKUP_NAMES ! -newermt $(quote "$RETENTION_DAYS days ago") -delete"
-LOCAL_CLEANUP_CMD="find $(quote "$LOCAL_BACKUP_DIR") -maxdepth 1 -type f $BACKUP_NAMES ! -newermt $(quote "$RETENTION_DAYS days ago") -delete"
-
-remote_shell "Removing remote backup files older than $RETENTION_DAYS days" "$REMOTE_CLEANUP_CMD"
-local_exec "Removing local backup files older than $RETENTION_DAYS days" "$LOCAL_CLEANUP_CMD"
+# Apply the same local path and retention policy as a normal Frappe backup.
+local_exec "Applying Frappe backup retention on $LOCAL_SITE (23 hours by default)" \
+  "cd $(quote "$LOCAL_BENCH_PATH") && bench --site $(quote "$LOCAL_SITE") execute frappe.utils.backups.delete_temp_backups"
 
 printf '\nDone: %s -> %s synced successfully\n' "$REMOTE_SITE" "$LOCAL_SITE"
