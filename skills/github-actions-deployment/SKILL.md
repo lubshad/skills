@@ -9,6 +9,11 @@ Read [the deployment contract](DEPLOYMENT-CONTRACT.md) before workflow/promotion
 
 ## Invariants
 
+- iOS review handoff: use `flutter-ios-release.md` for the Flutter Utils dispatch
+  workflow installer. Scope credentials to the app's production environment,
+  verify the dispatch ref and commit before use, and match the exact Cloud build.
+  Start Actions after TestFlight is ready; retry delayed processing in the backend.
+
 - Verify actual Git root; workflows belong in the deployable repo, not Bench. Finite timeout, least privilege, guarded manual refs, and non-overlapping release concurrency.
 - Preserve each app's approved target interface. Dual environments have isolated credentials/config/backup refs and expected-OID leases. A missing value fails before host contact; no cross-environment fallback.
 - Environment-scoped secrets/variables provide isolation; a workflow environment label does not isolate repository-wide secrets. Preserve unrelated entries; write-only secrets need authorized source material, never guessed/reused values. Code changes alone authorize no GitHub mutations or deployment.

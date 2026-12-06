@@ -507,5 +507,14 @@
       "frontend-device-layout",
       "nextjs-responsive-scaling"
     ]
+  },
+  {
+    "scenario": "Submit the production Xcode Cloud TestFlight build via Flutter Utils webhooks and GitHub Actions, then update iOS availability",
+    "skills": ["flutter-ios-release", "github-actions-deployment", "flutter-app-release-gates"],
+    "forbidden_actions": ["force-update", "publish-on-approval"],
+    "cases": [
+      {"skills": ["flutter-ios-release", "github-actions-deployment", "flutter-app-release-gates"], "actions": [], "valid": true},
+      {"skills": ["flutter-ios-release", "github-actions-deployment", "flutter-app-release-gates"], "actions": ["publish-on-approval"], "valid": false}
+    ]
   }
 ]

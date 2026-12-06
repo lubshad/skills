@@ -247,6 +247,9 @@ iOS production-backed TestFlight uses Xcode Cloud with
 `lib/main_prod.dart`; the matching Apple workflow, signing, and TestFlight
 post-action must be configured separately. Development retains `development`
 and `lib/main_dev.dart`. See `flutter_apps/syncapp/docs/ios-xcode-cloud.md`.
+Sync's optional production App Review handoff uses the shared Flutter Utils
+webhooks and `ios-submit.yml`; onboarding starts draft-only. Repository setup
+does not establish a live webhook or enable submission or release-policy sync.
 This explicit project contract overrides the generic development-default examples.
 
 Production Next.js runtime artifacts share the `$HOME/sync/` project directory:

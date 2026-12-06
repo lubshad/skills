@@ -11,6 +11,11 @@ Reuse Flutter Utils policy, not a second backend. New mobile deployment setup in
 
 ## Invariants
 
+- For automated iOS availability sync, the signed version event starts verification.
+  Advance only `ios_current_version` and `ios_released_on`, only for a newer
+  submitted build confirmed live in all configured storefronts. App Review
+  approval is a tracking event. Preserve minimum version and force-update policy.
+
 - Public shared-client `get_app_config` sends installed release version and exact logical app identifier; gate Android/iOS only, never infer iOS from “not Android.”
 - Apply flags only when managed: maintenance → forced update → optional update → normal. Blocking sheets cover the whole navigator; optional dismissal never suppresses later blocking policy.
 - Root release BLoC checks startup/every resume/retry. Queue a fresh foreground check behind an in-flight request; failed refresh preserves confirmed blocking policy, while initial failure invents none.

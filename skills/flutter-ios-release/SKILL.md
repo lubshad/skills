@@ -11,6 +11,11 @@ Before changing release setup, read [the iOS runbook](IOS-RELEASE.md). It owns s
 
 ## Critical boundaries
 
+For automated App Review after a production promotion, use the opt-in Flutter
+Utils webhook handoff in `apps/flutter_utils/docs/ios-release-automation.md`.
+Pair `github-actions-deployment.md` and `flutter-app-release-gates.md`. A
+TestFlight-only setup remains TestFlight-only unless the app opts in.
+
 - Production targets `main_prod.dart`; development explicitly selects `main_dev.dart`. Xealth workflows require matching `XEALTH_APP_ENVIRONMENT`/`CI_BRANCH` and unique `CI_BUILD_NUMBER`.
 - Pin/verify a released Flutter SHA and fetch its release tags; no moving-stable fallback or blind dependency upgrades.
 - Closed/approved App Store trains need a higher marketing version; build-only increments do not fix ITMS-90186/90062.
