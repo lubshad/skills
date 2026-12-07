@@ -150,7 +150,7 @@ For creating, configuring, or reviewing project-wide scheduled PR watchers, read
 | Skill | When to apply |
 |-------|---------------|
 | `screen-recording.md` | User-requested Android/iOS or web app screen recordings and video walkthroughs |
-| `visual-explainer.md` | Visual explanations of plans, implementations, architectures, workflows, and tradeoffs using diagram-first, self-contained HTML |
+| `visual-explainer.md` | Diagram-first explanations of plans, implementations, workflows, and tradeoffs as images or interactive HTML |
 | `penpot-solution-design.md` | Software architecture diagrams, user journeys, wireframes, UI systems, and clickable prototypes in Penpot through MCP; use shared frontend companions when designing their behaviors |
 | `api-parallelization.md` | Any work that adds, changes, reviews, or optimizes multiple API calls or remote data loads; run independent calls in parallel wherever possible |
 | `frontend-api-client.md` | Shared HTTP client ownership, auth injection, credential safety, and session expiration for any frontend platform |
@@ -185,7 +185,7 @@ For creating, configuring, or reviewing project-wide scheduled PR watchers, read
 
 - Use `visual-explainer.md` with the default Plan and Build agents for collaborative planning and diagram-first explanations. No custom visual planning agent is required.
 - In Plan, inspect relevant source and discuss recommendations, alternatives, and visual structure in the conversation. Plan mode remains read-only outside its permitted plan directory; the skill does not expand its permissions.
-- Switch to Build to create or update project HTML documentation when requested. A documentation request does not authorize application changes, deployments, or migrations; plan approval is not implementation authorization.
+- Switch to Build to create or update project visual documentation when requested. A documentation request does not authorize application changes, deployments, or migrations; plan approval is not implementation authorization.
 - The skill owns visual presentation, decision tracking, documentation placement, and artifact checks. Read other product and platform skills only when their behavior is being designed, and report only checks actually performed.
 
 ## Completion Evidence

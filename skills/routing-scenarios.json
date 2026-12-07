@@ -238,12 +238,31 @@
     ]
   },
   {
-    "scenario": "Discuss a visual feature plan in conversation only without requesting an HTML artifact",
+    "scenario": "Create a static workflow visual with no specified format and an available image generation tool",
     "skills": ["visual-explainer"],
-    "forbidden_actions": ["edit-docs", "edit-application-code", "deploy"],
+    "forbidden_actions": ["default-to-html"],
+    "cases": [
+      {"skills": ["visual-explainer"], "actions": ["generate-image"], "valid": true},
+      {"skills": ["visual-explainer"], "actions": ["default-to-html"], "valid": false}
+    ]
+  },
+  {
+    "scenario": "Create a workflow visual with no specified format when image generation is unavailable",
+    "skills": ["visual-explainer"],
+    "forbidden_actions": ["require-image-tool"],
+    "cases": [
+      {"skills": ["visual-explainer"], "actions": ["create-html", "validate-served-html"], "valid": true},
+      {"skills": ["visual-explainer"], "actions": ["require-image-tool"], "valid": false}
+    ]
+  },
+  {
+    "scenario": "Discuss a visual feature plan in conversation only without requesting an artifact",
+    "skills": ["visual-explainer"],
+    "forbidden_actions": ["generate-image", "edit-docs", "edit-application-code", "deploy"],
     "cases": [
       {"skills": ["visual-explainer"], "actions": ["discuss-plan"], "valid": true},
-      {"skills": ["visual-explainer"], "actions": ["edit-docs"], "valid": false}
+      {"skills": ["visual-explainer"], "actions": ["edit-docs"], "valid": false},
+      {"skills": ["visual-explainer"], "actions": ["generate-image"], "valid": false}
     ]
   },
   {
