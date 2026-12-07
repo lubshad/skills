@@ -1,6 +1,6 @@
 ---
 name: screen-recording
-description: Use when the user requests a screen recording or video walkthrough of an Android/iOS app or web app.
+description: Use when the user requests a screen recording or video walkthrough of a mobile, web, or desktop app, including journeys that leave the browser tab.
 ---
 
 # Screen Recording
@@ -11,7 +11,7 @@ This skill covers requested recordings, not screenshots, performance traces, vid
 ## Workflow
 
 1. **Target.** Identify the app and requested journey. Resolve the current working directory once; use `<current-directory>/recordings/` even if later commands run elsewhere. Read `project-connections.md` when locating a connected app, URL, or device environment.
-2. **Tool readiness.** Select the branch below by the running target, not its source framework. Continue only when the required tool is available, connected, and supports video capture.
+2. **Tool readiness.** Select the branch below for each surface the journey touches. Verify that the interaction tools are available and connected and that the recorder covers every requested surface.
 3. **Capture.** Create the output directory if needed. Use a unique descriptive filename with a timestamp and the actual video extension. Start recording before the requested interactions; stop and finalize afterward, including on failure where possible. Record only the requested scope and keep credentials and unrelated private content out of the capture.
 4. **Save.** Transfer or decode the completed video into the output directory when the tool returns remote bytes, base64, or a tool-local artifact. Preserve existing recordings. The destination is project-relative `recordings/`, not the filesystem directory `/recordings/`.
 5. **Verify and deliver.** Confirm the saved file exists, is nonempty, and has a readable video stream with positive duration using an available media probe or playback. Select the delivery format below. Return the artifact paths and state whether the requested journey completed. If verification is unavailable or fails, report that limit instead of claiming success.
@@ -33,13 +33,20 @@ This skill covers requested recordings, not screenshots, performance traces, vid
 
 ## Web apps
 
-- Use the browser-extension MCP (`browse`) for web apps, including mobile-sized pages, PWAs, and Flutter Web. Its server instructions own browser interaction; the `browser` companion covers the separate in-app browser and is not required for this branch.
+- Use the browser-extension MCP (`browse`) for in-tab interactions, including mobile-sized pages, PWAs, and Flutter Web. Its server instructions own browser interaction; the `browser` companion covers the separate in-app browser and is not required for this branch. If the journey leaves the tab, follow **Desktop and OS surfaces** for those steps and for capture that spans the handoff.
 - Discover `browse.status`, `browse.navigate`, `browse.snapshot`, `browse.recording`, and file-transfer tools before use. Check the connection with `status`; if disconnected, relay its `nextStep` to the user and wait. If the MCP or recording tool is unavailable, ask the user to enable it before continuing.
 - Open the target with `navigate` and retain the returned `tab` for every capture and interaction call. Use an existing user tab only when lent or explicitly requested. Follow inspect–act–verify with fresh snapshots around interactions.
 - Start `recording` with `action: "start"`, the target `tab`, and a unique output `path` before the journey. Prefer `.mp4` or `.webm` for browser playback; both require ffmpeg on the MCP host. Use `.mkv` when transcoding is unavailable; it supports video playback in VLC/mpv but not browsers. Set `maxDurationMs` to bound capture.
 - Stop with `recording` using `action: "stop"` and the same `tab`, including after a failed journey where possible. Inspect the returned `path`, `bytes`, `durationMs`, `frameCount`, and any `endedBecause` value for empty or truncated capture. A screenshot, trace, or `demonstrate` action log does not satisfy a video request.
 - Save directly to the resolved output directory only when it is inside the MCP's allowed file roots and on the same filesystem. Otherwise record in an allowed private folder, then transfer the completed file to the local output directory using supported file operations. A tool-host path alone is not evidence of a local save; report blocked transfer or verification explicitly.
 - Finalize and save the recording before closing tabs opened for this task. Leave lent user tabs open.
+
+## Desktop and OS surfaces
+
+- Use the `agent-desktop` MCP for native desktop app interactions and OS steps outside the browser tab, such as file pickers, system dialogs, and handoffs to another app. Use `browse` for the in-tab steps of the same journey.
+- Discover the available MCP operations and confirm the tool is connected to the intended desktop session. Verify it can inspect and interact with the target window, including an elevated app if the test requires one. Hand administrator approval and credential entry to the user, outside capture, then inspect the target again before resuming.
+- Confirm video capture and export support before starting. For one continuous browser-to-desktop video, use desktop capture that covers both surfaces and start it before the first browser step. If the user requested separate clips, each surface can use its own recorder. Use the smallest capture area that covers the requested journey.
+- Run each desktop step against a fresh view of the target and verify its result. If `agent-desktop` is unavailable or the requested capture or export is unsupported, name the missing capability and report which steps or footage are blocked. A browser tab recording cannot cover an OS window.
 
 ## Verification
 
