@@ -12,9 +12,13 @@ This skill covers requested recordings, not screenshots, performance traces, vid
 
 1. **Target.** Identify the app and requested journey. Resolve the current working directory once; use `<current-directory>/recordings/` even if later commands run elsewhere. Read `project-connections.md` when locating a connected app, URL, or device environment.
 2. **Tool readiness.** Select the branch below for each surface the journey touches. Verify that the interaction tools are available and connected and that the recorder covers every requested surface.
-3. **Capture.** Create the output directory if needed. Use a unique descriptive filename with a timestamp and the actual video extension. Start recording before the requested interactions; stop and finalize afterward, including on failure where possible. Record only the requested scope and keep credentials and unrelated private content out of the capture.
+3. **Capture.** Create the output directory if needed and apply the [Git ignore rule](#git-ignore). Use a unique descriptive filename with a timestamp and the actual video extension. Start recording before the requested interactions; stop and finalize afterward, including on failure where possible. Record only the requested scope and keep credentials and unrelated private content out of the capture.
 4. **Save.** Transfer or decode the completed video into the output directory when the tool returns remote bytes, base64, or a tool-local artifact. Preserve existing recordings. The destination is project-relative `recordings/`, not the filesystem directory `/recordings/`.
 5. **Verify and deliver.** Confirm the saved file exists, is nonempty, and has a readable video stream with positive duration using an available media probe or playback. Select the delivery format below. Return the artifact paths and state whether the requested journey completed. If verification is unavailable or fails, report that limit instead of claiming success.
+
+## Git ignore
+
+If `git rev-parse --show-toplevel` run from the resolved working directory returns that same directory, ensure its root `.gitignore` covers `/recordings/`. Append that rule if needed, preserving existing entries and tracked files. Verify with `git check-ignore --no-index -- recordings/`. If the working directory is a subdirectory of a repository or is outside Git, leave ignore files alone.
 
 ## Report delivery
 

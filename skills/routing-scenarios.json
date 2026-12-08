@@ -1,5 +1,16 @@
 [
   {
+    "scenario": "Use @background-shell-watch to check an existing mobile deployment every five minutes until success or failure, including when the shell watch errors",
+    "skills": ["background-shell-watch"],
+    "forbidden_actions": ["create-scheduled-automation", "deploy"],
+    "cases": [
+      {"skills": ["background-shell-watch"], "actions": ["start-background-shell", "wait-five-minutes-in-shell"], "valid": true},
+      {"skills": ["background-shell-watch"], "actions": ["report-shell-watch-blocker"], "valid": true},
+      {"skills": ["background-shell-watch"], "actions": ["create-scheduled-automation"], "valid": false},
+      {"skills": ["background-shell-watch"], "actions": ["start-background-shell", "create-scheduled-automation"], "valid": false}
+    ]
+  },
+  {
     "scenario": "Follow named author PRs every 10 minutes, fix confirmed review or CI issues, and wait for an independent merge",
     "skills": ["fight-for-merge"],
     "forbidden_actions": ["self-approve", "bypass-branch-protection", "deploy", "reconfigure-project-pr-watcher"],
@@ -257,12 +268,32 @@
     ]
   },
   {
-    "scenario": "Create a static workflow visual with no specified format and an available image generation tool",
+    "scenario": "Create a static workflow visual with no specified format and an available image generation tool; save the PNG in generated_images/ under the session working directory",
     "skills": ["visual-explainer"],
-    "forbidden_actions": ["default-to-html"],
+    "forbidden_actions": ["default-to-html", "save-generated-image-in-docs"],
     "cases": [
-      {"skills": ["visual-explainer"], "actions": ["generate-image"], "valid": true},
+      {"skills": ["visual-explainer"], "actions": ["generate-image", "save-in-generated-images"], "valid": true},
+      {"skills": ["visual-explainer"], "actions": ["generate-image", "save-generated-image-in-docs"], "valid": false},
       {"skills": ["visual-explainer"], "actions": ["default-to-html"], "valid": false}
+    ]
+  },
+  {
+    "scenario": "Save a requested screen recording and generated explainer image from the Git repository root",
+    "skills": ["screen-recording", "visual-explainer"],
+    "forbidden_actions": ["change-existing-ignore-rules", "untrack-existing-artifacts"],
+    "cases": [
+      {"skills": ["screen-recording", "visual-explainer"], "actions": ["ensure-root-artifact-ignore-rules", "verify-artifact-paths-are-ignored"], "valid": true},
+      {"skills": ["screen-recording", "visual-explainer"], "actions": ["change-existing-ignore-rules"], "valid": false},
+      {"skills": ["screen-recording", "visual-explainer"], "actions": ["untrack-existing-artifacts"], "valid": false}
+    ]
+  },
+  {
+    "scenario": "Save a requested screen recording and generated explainer image from a subdirectory of a Git repository or a directory outside Git",
+    "skills": ["screen-recording", "visual-explainer"],
+    "forbidden_actions": ["edit-gitignore"],
+    "cases": [
+      {"skills": ["screen-recording", "visual-explainer"], "actions": ["save-current-directory-recordings", "save-in-generated-images"], "valid": true},
+      {"skills": ["screen-recording", "visual-explainer"], "actions": ["edit-gitignore"], "valid": false}
     ]
   },
   {

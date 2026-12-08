@@ -197,11 +197,13 @@ Both Flutter applications support an `API_BASE_URL` override. Read backend URLs 
 | Backend | `apps/sync_dating/` | Frappe app for Sync Dating customizations and APIs |
 | Calling backend | `apps/agora_integration/` | Reusable Agora user-to-user audio/video calling Frappe app; installed only on `sync-dating.localhost`; requires `flutter_utils`; `sync_dating` requires it and owns the HTTP wrappers |
 | Mobile app | `flutter_apps/syncapp/` | Android/iOS Flutter app (`com.sync.syncapp`) with a dedicated `features/calling/` Agora RTC module |
-| Web frontend | `next_apps/sync-dating/` | Next.js frontend directory containing Concept 1 and admin |
+| Web frontends | `next_apps/sync-dating/` | Next.js directory containing the public website, admin, and Concept 1 |
 | Admin frontend | `next_apps/sync-dating/admin/` | Separate admin UI at `http://sync-dating.localhost:3006` |
-| Public website | `next_apps/sync-dating/web/` | One-page Next.js landing, shared Firebase Google login/account creation, and Razorpay recharge at `http://sync-dating.localhost:3008` |
+| Public website | `next_apps/sync-dating/web/` | Next.js landing and support pages, shared Firebase Google login/account creation, and Razorpay recharge. Local URL: `http://sync-dating.localhost:3008` |
 | Public web repository | `https://github.com/lubshad/sync-web` | Private repository; local `origin` uses `git@github.com:lubshad/sync-web.git`, default branch `main` |
+| Public web host (prod) | `https://sync-app.in` | `SYNC_WEB_PUBLIC_URL` in the web repository's GitHub `production` environment |
 | Public web deployments | `next_apps/sync-dating/web/.github/workflows/deploy-development.yml` and `deploy-production.yml` | `./deploy` promotes to `production`; `./deploy --dev` promotes to `development`, with target-specific backups. Both call `deploy-reusable.yml` and read environment-scoped `SYNC_WEB_*` settings; see the app README for the full inventory. Hosted website origins, SSH targets and loopback ports must be configured separately; workflow files alone do not establish a live release. |
+| Sync PR watcher (public web) | `.automation/sync-dating-pr-watch/policy.md` | Covers `lubshad/sync-web` PRs targeting `main` and releases eligible watcher-merged changes through the web repo's default deploy command. The watcher policy owns the allowlist and permissions. |
 | Admin host (dev) | `https://sync-admin.coreaxissolutions.in` | Existing **development** preview, not production; SSH `next@sync-concept-1.coreaxissolutions.in`, directory `$HOME/sync-admin/release`, PM2 `sync-admin`, loopback port `3102` |
 | Admin deploy (dev) | `next_apps/sync-dating/admin/.github/workflows/deploy-development.yml` | `./deploy --dev` promotes to `development` with `development-backup`; credentials are `SYNC_ADMIN_DEV_*` inside the `development` environment |
 | Admin host (prod) | `https://admin.sync-app.in` | Production admin; deployment settings belong in the GitHub `production` environment |

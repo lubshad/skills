@@ -20,7 +20,7 @@ This skill also works without a codebase: product ideas, operational workflows, 
 - Read applicable `AGENTS.md` and project instructions before working in a codebase.
 - Honor Plan mode and other write restrictions. If artifact creation is prohibited, discuss the visual structure in the conversation. This skill does not authorize writes.
 - Summarize intended files and changes before editing.
-- Save project visual explainers under `<workspace-root>/docs/`, including explainers for nested apps and projects. Reuse the existing file for the same feature and format; otherwise prefer `docs/features/<feature-name>.png` for an image or `docs/features/<feature-name>.html` for HTML. Create the directory if needed and writes are authorized.
+- Save project HTML explainers under `<workspace-root>/docs/`, including explainers for nested apps and projects. Reuse the existing HTML file for the same feature; otherwise prefer `docs/features/<feature-name>.html`. Create the directory if needed and writes are authorized. For PNGs, follow the [image workflow](SKILL.md#workflow).
 
 ### Planning with default Plan and Build agents
 
