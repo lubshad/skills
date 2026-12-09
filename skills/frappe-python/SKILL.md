@@ -1,11 +1,11 @@
 ---
 name: frappe-python
-description: Use when writing or reviewing Python code in Frappe apps, including whitelisted methods, database access, files, and errors.
+description: Use when writing, reviewing, or pushing Python changes in Frappe apps.
 ---
 
 # Frappe Python
 
-Apply to Python backend code, not configuration-only JSON, fixtures, or frontend code.
+Apply to Python backend code, including existing commits when pushing a PR. Skip for configuration-only JSON, fixtures, or frontend code.
 
 ## Read by branch
 
@@ -42,6 +42,7 @@ Use translated `frappe.throw(_("message"))` for user errors and `frappe.log_erro
 
 ## Verification
 
+- **PR lint:** Before pushing, fetch the PR base and mirror the repo's lint workflow: command, tool version, and file selection. For changed-file CI that uses `git diff <base>...HEAD`, lint the full PR diff, including earlier commits and newly committed files. After a merge or rebase, rerun lint on the new head. Push only after the exact head passes.
 - Settings: Desk controls behavior without site-config opt-in; disabling blocks it; unauthorized users cannot change it.
 - Each changed whitelisted method: run/create a focused test covering permissions and invalid input.
 - Confirm rollback on validation failure and bounded, batched list/child queries.
