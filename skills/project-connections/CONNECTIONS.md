@@ -6,6 +6,7 @@ Reference map for all apps, sites, and their connections in this bench.
 |------|---------|
 | `sites/mcal.localhost` | Exam management system |
 | `sites/lms.localhost` | COREAXIS LMS shared backend |
+| `sites/coreaxis.localhost` | CoreAxis ERP and public website inquiry backend |
 | `sites/masar.localhost` | Masar sports platform |
 | `sites/omor.localhost` | Omor ERPNext/Frappe accounting site |
 | `sites/sync-dating.localhost` | Sync Dating Frappe app site |
@@ -33,6 +34,7 @@ Reference map for all apps, sites, and their connections in this bench.
 | Sync public web | `http://sync-dating.localhost:3008` | Run `npm run dev` in `next_apps/sync-dating/web/` |
 | Ecommerce storefront | `http://ecommerce.localhost:3009` | Run `npm run dev` in `next_apps/ecommerce/` |
 | ExlyNatural storefront | `http://exlynatural.localhost:3010` | Run `./run.sh` in `next_apps/exlynatural-storefront/` |
+| CoreAxis public website | `http://coreaxis.localhost:3012` | Run `npm run dev` in `next_apps/coreaxis-web/`. The server-only `COREAXIS_API_BASE_URL` points to the Frappe inquiry backend for the active environment. |
 | Usafe Safety admin | `http://usafe-safety.localhost:3004` | Run `./run.sh` in `react_apps/usafe_admin/` |
 | Usafe Safety super admin | `http://usafe-safety.localhost:3007` | Run `./run.sh` in `react_apps/usafe_super_admin/` |
 | Omor admin | `http://omor.localhost:3005` | Run Flutter web with `--web-hostname omor.localhost --web-port 3005` |
@@ -127,6 +129,17 @@ All Frappe API calls follow: `{MASAR_API_BASE_URL}/api/method/masar.api.<method_
 | API base URL (dev) | `http://mcal.localhost:8000` | Local MCAL Frappe API host |
 | Admin local URL | `http://mcal.localhost:8081` | Required URL for local runs, tests, and Playwright |
 | Student local URL | `http://mcal.localhost:8082` | Required URL for local runs, tests, and Playwright |
+
+## CoreAxis Solutions Public Website
+
+| Component | Connection |
+|-----------|------------|
+| Next.js source | `next_apps/coreaxis-web/`, GitHub `lubshad/coreaxis-web` |
+| Production workflow | `./deploy` promotes a clean source branch to `production` and backs up the previous tip to `production-backup`. **Deploy production** runs on pushes to `production` or by manual dispatch from that branch, using GitHub environment `production`. |
+| Production SSH | `frappe@ssh.coreaxissolutions.in` through Cloudflare Tunnel; expected hostname `Skullsaints` |
+| Production runtime | `$HOME/coreaxis-web/`, PM2 `coreaxis-web`, loopback `127.0.0.1:3100` |
+| Production inquiry API | `https://erp.coreaxissolutions.in`, configured as server-only `COREAXIS_API_BASE_URL` |
+| Public domains | `https://coreaxissolutions.in` and `https://www.coreaxissolutions.in`, both proxied through the Skullsaints Cloudflare Tunnel to `https://localhost:443` (nginx). For both routes, verify the origin certificate against `coreaxissolutions.in`. |
 
 ## COREAXIS LMS
 

@@ -22,6 +22,8 @@ Follow the named PRs as one group in the same session, even across repositories.
 
 ## Background timer and cancellation
 
+For all user-facing check times, follow [watch time display](../background-shell-watch/SKILL.md#watch-time-display).
+
 In the tracking session, call the shell tool with `background: true` and command `exec sleep 600`. The shell becomes the timer process, with no child to clean up. Verify that the tool returns a background shell ID and PID. Record both, the process start time (for PID reuse checks), and the expected finish time in the checkpoint. Return control immediately and rely on the shell completion event. On start or resume, tell the user they can say **“stop monitoring”** in that session.
 
 On a shell completion event, reload the checkpoint. Start a check only for a successful completion whose shell ID matches the current pending timer of the active group in this session. Clear that pending ID before checking so duplicate events cannot trigger another round. Recheck tracking status before starting another timer.

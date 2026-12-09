@@ -299,10 +299,10 @@
   {
     "scenario": "Create a workflow visual with no specified format when image generation is unavailable",
     "skills": ["visual-explainer"],
-    "forbidden_actions": ["require-image-tool"],
+    "forbidden_actions": ["create-html"],
     "cases": [
-      {"skills": ["visual-explainer"], "actions": ["create-html", "validate-served-html"], "valid": true},
-      {"skills": ["visual-explainer"], "actions": ["require-image-tool"], "valid": false}
+      {"skills": ["visual-explainer"], "actions": ["report-image-blocker"], "valid": true},
+      {"skills": ["visual-explainer"], "actions": ["create-html"], "valid": false}
     ]
   },
   {
