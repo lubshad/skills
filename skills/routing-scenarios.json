@@ -1,5 +1,16 @@
 [
   {
+    "scenario": "During @collect in Plan, record a request to change a form and defer work until the batch is ready",
+    "skills": ["collect"],
+    "forbidden_actions": ["edit-files", "investigate", "ask-clarifications"],
+    "cases": [
+      {"skills": ["collect"], "actions": ["acknowledge-point"], "valid": true},
+      {"skills": ["collect"], "actions": ["ask-clarifications"], "valid": false},
+      {"skills": ["collect"], "actions": ["investigate"], "valid": false},
+      {"skills": ["collect"], "actions": ["edit-files"], "valid": false}
+    ]
+  },
+  {
     "scenario": "Use @background-shell-watch to check an existing mobile deployment every five minutes until success or failure, including when the shell watch errors",
     "skills": ["background-shell-watch"],
     "forbidden_actions": ["create-scheduled-automation", "deploy"],

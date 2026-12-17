@@ -167,6 +167,7 @@ For creating, configuring, or reviewing project-wide scheduled PR watchers, read
 | Skill | When to apply |
 |-------|---------------|
 | `background-shell-watch.md` | Session-bound shell checks or actions at intervals until success or terminal failure |
+| `collect.md` | Explicit `@collect` only: gather points across turns for one plan and implementation |
 | `skill-updates.md` | Task not covered by any existing skill, or creating/updating skills in the `.agents/skills` catalog |
 | `erp-assistant.md` | Live CoreAxis ERP inspection, analysis, reporting, planning, and explicitly requested changes through MCP; Plan stays read-only, Build may execute within user scope and permissions; not application implementation |
 | `project-manager.md` | Live CoreAxis ERP project health, tasks, deadlines, milestones, dependencies, risks, status briefs, and authorized project changes subject to active agent permissions; read `erp-assistant.md` first |
