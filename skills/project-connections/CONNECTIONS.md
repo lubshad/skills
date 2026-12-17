@@ -13,6 +13,7 @@ Reference map for all apps, sites, and their connections in this bench.
 | `sites/usafe-safety.localhost` | Usafe Safety Frappe app site |
 | `sites/xealth.localhost` | Xealth Frappe app site |
 | `sites/ecommerce.localhost` | ERPNext and Webshop backend for the Local-themed Next.js storefront |
+| `sites/anyservice.localhost` | Any Service Frappe target site |
 
 ## Local Frontend Networking Standard
 
@@ -337,6 +338,22 @@ local workflow files do not prove GitHub configuration or a live release is read
 | Super admin frontend URL (dev) | `http://usafe-safety.localhost:3007` | Run `./run.sh` in `react_apps/usafe_super_admin/`; required URL for local runs, tests, and Playwright |
 
 Both React apps use direct managed-device API authentication against the Frappe backend. Their frontend origins differ by port locally and hostname in hosted builds, so logins are not shared between the apps.
+
+## Any Service Project
+
+| Component | Location | Role |
+|-----------|----------|------|
+| Backend | `apps/anyservice/` | Any Service Frappe app (`anyservice`) |
+| Frappe site | `sites/anyservice.localhost` | Local Any Service target site |
+| Desk / API base URL (dev) | `http://anyservice.localhost:8000` | Local Frappe web server |
+| Private development preview | `https://anyservice.coreaxissolutions.in` | Shared development tunnel → `anyservice.localhost` |
+
+## Shared Development Tunnel
+
+Cloudflare Access → `lubshad-bench-dev` → `127.0.0.1:18080` → Lubshad's `bench start` (web 8000, Socket.IO 9000).
+As `lubshad`, check `systemctl --user status lubshad-bench-dev-proxy lubshad-bench-dev-tunnel`. Stopping the tunnel affects all preview sites.
+
+For each approved preview, add an exact hostname in `~/.config/lubshad-bench-dev/sites/<hostname>.conf`, pin its Frappe site, and configure its Cloudflare Access application, tunnel ingress with matching audience, and DNS. Keep the default deny route. Test the proxy configuration before reloading it.
 
 ## Environment Config
 

@@ -33,6 +33,10 @@ If `git rev-parse --show-toplevel` run from the resolved working directory retur
 ## Android and iOS apps
 
 - Use Appium for device interactions and screen recording on real devices, emulators, or simulators. Read the available `appium-skill` companion before using Appium.
+- For Appium mobile app recordings on Android emulators or iOS simulators only, select a device before starting the app session:
+  1. Check running devices and active sessions. Reuse a compatible idle device. If ownership is unclear, ask the user whether another session is using it.
+  2. If all compatible running devices are busy, leave them untouched. Ask the user to choose: wait for one to become free or start another. If they choose to wait, confirm the device is free before attaching.
+  3. Get explicit user approval before creating a virtual device or running an additional instance. If no device is running, you may boot one existing compatible device.
 - Confirm the Appium server, platform driver, target device, and app session are ready. Check the installed driver's recording API and prerequisites before starting capture.
 - Use the driver's supported start/stop recording operations and export the resulting video. If unsupported or disconnected, report the missing capability or setup and ask for the needed user action.
 
