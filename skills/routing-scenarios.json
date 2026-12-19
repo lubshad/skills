@@ -1,5 +1,16 @@
 [
   {
+    "scenario": "Apply the Any Service touch and input-focus zoom policy to a production Next.js mobile PWA without a desktop preview",
+    "skills": ["frontend-device-layout", "nextjs-responsive-scaling"],
+    "forbidden_skills": ["frontend-mobile-app-prototyping"],
+    "forbidden_actions": ["disable-viewport-zoom", "cancel-document-gestures"],
+    "cases": [
+      {"skills": ["frontend-device-layout", "nextjs-responsive-scaling"], "actions": ["scope-mobile-pwa-css"], "valid": true},
+      {"skills": ["nextjs-responsive-scaling"], "actions": ["scope-mobile-pwa-css"], "valid": false},
+      {"skills": ["frontend-device-layout", "nextjs-responsive-scaling"], "actions": ["disable-viewport-zoom"], "valid": false}
+    ]
+  },
+  {
     "scenario": "During @collect in Plan, record a request to change a form and defer work until the batch is ready",
     "skills": ["collect"],
     "forbidden_actions": ["edit-files", "investigate", "ask-clarifications"],

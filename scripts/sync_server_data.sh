@@ -26,6 +26,7 @@ LOCAL_BENCH_PATH="$BENCH_ROOT"
 REMOTE_SITE=""
 LOCAL_SITE=""
 WITH_FILES=0
+FRESH_BACKUP=0
 REUSE_ONLY=0
 SYNC_CONFIG=1
 CONFIG_KEYS=()
@@ -57,6 +58,7 @@ Options:
   --ssh-port PORT           SSH port (default: 22)
   --remote-bench PATH       Remote bench path (default: /home/frappe/frappe-bench)
   --local-bench PATH        Local bench root (default: auto-detected from script location)
+  --fresh-backup            Create a new remote database/config backup before sync
   --with-files              Take a fresh remote backup and restore uploaded files
   --skip-files              Use database/config only (default)
   --skip-backup             Reuse an existing database backup (default)
@@ -207,6 +209,10 @@ while [[ $# -gt 0 ]]; do
       WITH_FILES=1
       shift
       ;;
+    --fresh-backup)
+      FRESH_BACKUP=1
+      shift
+      ;;
     --skip-backup)
       REUSE_ONLY=1
       shift
@@ -252,6 +258,9 @@ fi
 require_values
 [[ "$REMOTE_SITE" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]*$ && "$LOCAL_SITE" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]*$ ]] || \
   fail "Remote and local sites must be site names, not paths"
+if (( FRESH_BACKUP && REUSE_ONLY )); then
+  fail "--fresh-backup cannot be combined with --skip-backup"
+fi
 if [[ "$WITH_FILES" -eq 1 && "$REUSE_ONLY" -eq 1 ]]; then
   fail "--with-files takes a fresh backup and cannot be combined with --skip-backup"
 fi
@@ -314,6 +323,8 @@ fi
 if [[ "$EXECUTE" -eq 0 ]]; then
   if [[ "$WITH_FILES" -eq 1 ]]; then
     printf '[dry-run] Would take a fresh remote backup with --with-files and restore both upload archives.\n'
+  elif (( FRESH_BACKUP )); then
+    printf '[dry-run] Would take a fresh remote database backup; local uploads would stay untouched.\n'
   else
     printf '[dry-run] Would reuse the latest existing remote database backup; local uploads would stay untouched.\n'
   fi
@@ -325,18 +336,52 @@ if [[ "$EXECUTE" -eq 0 ]]; then
   exit 0
 fi
 
+# Frappe v16 treats non-files as expired and calls os.remove on directories.
+# Limit the workaround to this CLI process; keep Frappe's age policy for files.
+backup_bench() {
+  local directory=$1 entry
+  shift
+  for entry in "$directory"/* "$directory"/.[!.]* "$directory"/..?*; do
+    [[ -e "$entry" || -L "$entry" ]] || continue
+    [[ -f "$entry" && ! -L "$entry" ]] && continue
+    printf 'Protecting non-file entries during backup cleanup in %s\n' "$directory" >&2
+    (
+      local python="$PWD/env/bin/python"
+      cd sites || exit 1
+      "$python" -c '
+import os
+from frappe.utils import backups, bench_helper
+
+original = backups.is_file_old
+def expired(path, *args, **kwargs):
+    return os.path.isfile(path) and not os.path.islink(path) and original(path, *args, **kwargs)
+
+backups.is_file_old = expired
+bench_helper.main()
+' frappe "$@"
+    )
+    return $?
+  done
+  bench "$@"
+}
+
 REMOTE_CONTEXT="cd $(quote "$REMOTE_BENCH_PATH") && backup_dir=\$(bench --site $(quote "$REMOTE_SITE") execute frappe.utils.backups.get_backup_path) && [[ -n \"\$backup_dir\" ]] || exit 1
 [[ \"\$backup_dir\" = /* ]] || backup_dir=\"\$PWD/sites/\$backup_dir\""
 
-if [[ "$WITH_FILES" -eq 1 ]]; then
-  printf '+ Taking fresh backup with files on %s\n' "$BACKUP_SSH_TARGET"
+if (( WITH_FILES || FRESH_BACKUP )); then
+  files_flag=""
+  if (( WITH_FILES )); then
+    files_flag="--with-files"
+  fi
+  printf '+ Taking fresh backup %s on %s\n' "$files_flag" "$BACKUP_SSH_TARGET"
   # Explicit filenames identify this invocation, even if scheduled backups overlap.
-  REMOTE_BACKUP_CMD="$REMOTE_CONTEXT
+  REMOTE_BACKUP_CMD="$(declare -f backup_bench)
+$REMOTE_CONTEXT
 set -e
 umask 077
 mkdir -p -- \"\$backup_dir\"
 prefix=\"\$backup_dir/\$(date +%Y%m%d_%H%M%S)_\$\$-$(quote "${REMOTE_SITE//./_}")-\"
-bench --site $(quote "$REMOTE_SITE") backup --with-files \
+backup_bench \"\$backup_dir\" --site $(quote "$REMOTE_SITE") backup $files_flag \
   --backup-path-db \"\${prefix}database.sql.gz\" \
   --backup-path-conf \"\${prefix}site_config_backup.json\" \
   --backup-path-files \"\${prefix}files.tar\" \
@@ -344,7 +389,7 @@ bench --site $(quote "$REMOTE_SITE") backup --with-files \
 printf '%s\n' \"\$prefix\""
   SSH_ARGS=(-p "$SSH_PORT" -i "$SSH_KEY")
   BACKUP_PREFIX="$(ssh -n "${SSH_ARGS[@]}" "$BACKUP_SSH_TARGET" "bash -lc $(quote "$REMOTE_BACKUP_CMD")")" || \
-    fail "Could not take a fresh backup with files on $BACKUP_SSH_TARGET"
+    fail "Could not take a fresh backup on $BACKUP_SSH_TARGET"
 else
   printf '+ Finding the latest existing backup on %s\n' "$BACKUP_SSH_TARGET"
   BACKUP_PREFIX="$(remote_capture "$REMOTE_CONTEXT
@@ -362,7 +407,7 @@ for ((i=\${#backups[@]}-1; i>=0; i--)); do
 done")" || fail "Could not list existing backups on $BACKUP_SSH_TARGET"
 fi
 [[ "$BACKUP_PREFIX" = /* && "$BACKUP_PREFIX" = *- && "$BACKUP_PREFIX" != *$'\n'* ]] || \
-  fail "No usable database backup found. Check for a complete backup and matching site configuration."
+  fail "No usable database backup found. Check the database and matching site configuration. Use --fresh-backup without --skip-backup to create a new pair."
 
 # Stage downloads privately before starting a local restore or creating a site.
 STAGING_DIR="$(mktemp -d "$LOCAL_BENCH_PATH/sites/.sync-download.XXXXXX")"
@@ -457,6 +502,6 @@ local_exec "Clearing cache on $LOCAL_SITE" "cd $(quote "$LOCAL_BENCH_PATH") && b
 
 # Apply the same local path and retention policy as a normal Frappe backup.
 local_exec "Applying Frappe backup retention on $LOCAL_SITE (23 hours by default)" \
-  "cd $(quote "$LOCAL_BENCH_PATH") && bench --site $(quote "$LOCAL_SITE") execute frappe.utils.backups.delete_temp_backups"
+  "cd $(quote "$LOCAL_BENCH_PATH") && backup_bench $(quote "$LOCAL_BACKUP_DIR") --site $(quote "$LOCAL_SITE") execute frappe.utils.backups.delete_temp_backups"
 
 printf '\nDone: %s -> %s synced successfully\n' "$REMOTE_SITE" "$LOCAL_SITE"

@@ -52,7 +52,7 @@ Keep the root font size stable across viewport sizes. Prefer `font-size: 100%` (
 - Do not disable user zoom in viewport metadata.
 - Preserve visible keyboard focus, logical source order, and reachable actions after responsive reflow.
 - Motion used during responsive transitions must respect `prefers-reduced-motion`.
-- Document scroll locking must not disable pinch zoom or visual-viewport panning; avoid blanket `touch-action: none`.
+- Keep panning and zoom available when locking scroll. For mobile PWAs, apply the [shared gesture policy](../frontend-device-layout/SKILL.md#mobile-pwa-zoom-and-touch-gestures) and its verification checks.
 - For `next/image`, provide accurate `sizes` for responsive sources, reserve dimensions or an aspect ratio, and verify images cannot force overflow.
 
 ## Anti-Patterns

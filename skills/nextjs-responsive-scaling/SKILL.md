@@ -13,7 +13,7 @@ Read `frontend-device-layout.md` first, then [the layout contract](LAYOUT-CONTRA
 - Document pages scroll naturally. Bounded shells own a definite viewport height and only designated content scrollers; headers/navigation stay outside. PWA installation alone does not justify document locking.
 - CSS/native inset variables clear content once, not shell/background bounds. Fixed controls need their own correctly scoped edge clearance; preview-device overrides stay desktop-only.
 - Keyboard height is not safe area; keep fields/actions reachable. Native viewport listeners/large-viewport/background workarounds need demonstrated need and cleanup, not blanket adoption.
-- Keep zoom/panning, logical focus/order, reduced motion, responsive image dimensions/sizes, and accessible targets. Never hide primary controls to fit.
+- Follow `frontend-device-layout.md` for mobile PWA zoom. Keep logical focus/order, reduced motion, responsive image dimensions/sizes, and accessible targets. Never hide primary controls to fit.
 
 ## Verification
 

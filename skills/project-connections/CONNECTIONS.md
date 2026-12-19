@@ -7,6 +7,8 @@ Reference map for all apps, sites, and their connections in this bench.
 | `sites/mcal.localhost` | Exam management system |
 | `sites/lms.localhost` | COREAXIS LMS shared backend |
 | `sites/coreaxis.localhost` | CoreAxis ERP and public website inquiry backend |
+| `sites/teamspace.localhost` | Team Space (`apps/team_space`) with ERPNext. Embedded PWA: `http://teamspace.localhost:8000/team-space` |
+| Team Space public development site | `https://teamspacedev.coreaxissolutions.in` → `teamspace.localhost` via the shared development tunnel. Entire site public at the tunnel; Frappe permissions apply. PWA: `/team-space`. |
 | `sites/masar.localhost` | Masar sports platform |
 | `sites/omor.localhost` | Omor ERPNext/Frappe accounting site |
 | `sites/sync-dating.localhost` | Sync Dating Frappe app site |
@@ -27,6 +29,7 @@ Reference map for all apps, sites, and their connections in this bench.
 
 | Project surface | Required local URL | Local run command |
 |-----------------|--------------------|-------------------|
+| Team Space Vite | `http://teamspace.localhost:5188` | Run `npm run dev` in `apps/team_space/frontend`. Use `npm run build` for the embedded PWA on Bench. |
 | DocScanner Ionic editor | `http://docscanner.localhost:5173` | Run `npm run dev -- --host 127.0.0.1 --port 5173 --strictPort` in `/home/lubshad/lufick/DocScanner/doc-scanner/ionic-editor/` |
 | DocScanner local QA reports | `http://docscanner.localhost:8877` | Run `python3 -m http.server 8877 --bind 127.0.0.1 --directory /home/lubshad/lufick/DocScanner/recordings` (local HTML reports and recording assets only) |
 | Masar web | `http://masar.localhost:3000` | `./run_masar_next.sh` |

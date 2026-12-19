@@ -144,7 +144,7 @@ On actual mobile and tablet-width browsers:
 - Preserve top safe-area spacing after hiding a simulated status bar so product controls do not collide with a notch, Dynamic Island, or native status indicators.
 - Use the selected device profile's safe-area values only inside the desktop preview. Switch the shared content-clearance source to native browser insets on actual devices; do not carry preview offsets into the mobile/PWA layout.
 - Set the browser and manifest theme colors to an intentional product-shell color so browser chrome and launch transitions do not expose an unrelated dark strip.
-- Keep page zoom available. Do not set `user-scalable=no`, restrictive maximum-scale values, or `touch-action: none`; document scroll locking must not prevent pinch zoom or visual-viewport panning.
+- Apply the [mobile PWA zoom policy](../frontend-device-layout/SKILL.md#mobile-pwa-zoom-and-touch-gestures) to the mobile product. Preserve zoom and panning in the desktop preview.
 - Do not apply the desktop device-preview transform to the product UI.
 - Keep the journey usable through normal product navigation; review-only direct links may remain available.
 
@@ -193,7 +193,7 @@ Confirm that:
 - The document itself does not scroll or rubber-band; only designated content regions scroll, and fixed navigation remains stationary.
 - Mobile widths show no desktop navigator, device chassis, or presentation scaling.
 - PWA browser and standalone modes remain usable.
-- Pinch zoom and panning remain usable at 200% without losing access to controls.
+- Check the shared mobile PWA gesture rules and verify desktop preview controls remain reachable at 200% browser zoom.
 - Keyboard focus is visible and logical.
 - Reduced-motion preferences are respected.
 - Platform linting, type checks, tests, and production builds pass.
