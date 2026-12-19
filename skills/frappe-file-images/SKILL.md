@@ -5,6 +5,8 @@ description: Use when Frappe APIs accept, store, attach, transform, or return fi
 
 # Frappe Files and Images
 
+Read `backend-file-access.md` for the shared contract.
+
 Read `frappe-python.md` for implementation. Create through `frappe.get_doc({"doctype": "File", ...})`, attached to owner DocType/document/field. Explicit privacy: `is_private: 0` public, `1` protected.
 
 ## One normalization boundary

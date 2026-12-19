@@ -9,7 +9,7 @@ description: Use when changing Flutter auth plumbing, splash, WebViews, HTML, en
 
 Load environment keys/secrets/base URLs through `flutter_dotenv`/`.env`, not literals. Debug login/signup reads configured credentials automatically and exposes a Fill button.
 
-With Flutter Utils, use `flutter_utils.api.auth.login`, not dummy auth/built-in session login unless required. Persist its returned token pair; managed authentication metadata follows `flutter-networking.md`/`frappe-api-contracts.md`. Validate stored credentials before dashboard and clear auth on 401/Guest.
+With Flutter Utils, use `flutter_utils.api.auth.login`, not dummy auth/built-in session login unless required. Persist its returned token pair; managed authentication metadata follows `frontend-api-client.md`/`frappe-api-contracts.md`. Validate stored credentials before dashboard and clear auth on 401/Guest.
 
 Splash is the entrypoint: load config, check auth, prefetch common roles/lookups, then react to auth state with dashboard/login navigation. Keep a minimum duration to avoid flashing. Non-sensitive shell preferences persist through the shared preferences helper and survive logout unless explicitly reset; clear auth/session only.
 
@@ -25,11 +25,11 @@ Splash is the entrypoint: load config, check auth, prefetch common roles/lookups
 
 Prefer token auth with Dio `withCredentials: false` and the same `Authorization: token <api_key>:<api_secret>` in socket `extraHeaders`. URLs include site namespace: local `http://masar.localhost:9000/masar.localhost`; production `https://masaradmin.conceptiqs.com/masarbackend.conceptiqs.com`; API stays `https://masarbackend.conceptiqs.com`.
 
-Use `/socket.io`, with polling/websocket transports subject to the browser header-auth restrictions in `flutter-networking.md`. `sid` fallback requires credentials on Dio/socket; use polling-only with `upgrade: false` when websocket cookies are unavailable.
+Use `/socket.io`, with polling/websocket transports subject to the browser header-auth restrictions in `frontend-api-client.md`. `sid` fallback requires credentials on Dio/socket; use polling-only with `upgrade: false` when websocket cookies are unavailable.
 
 ## Web content
 
-Use `flutter_inappwebview` for interactive WebViews and rich-text editors; overlays follow `flutter-dialogs.md` platform-view guards. Display simple HTML through `flutter_widget_from_html_core`, not a WebView.
+Use `flutter_inappwebview` for interactive WebViews and rich-text editors; overlays follow `frontend-interaction-patterns.md` platform-view guards. Display simple HTML through `flutter_widget_from_html_core`, not a WebView.
 
 ## Verification
 

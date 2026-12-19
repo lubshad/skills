@@ -5,12 +5,6 @@ description: Use when designing frontend destructive actions, confirmations, mod
 
 # Frontend Interactions
 
-## Platform Strategy
-
-- Frappe is a headless backend/API provider for user-facing products.
-- User-facing interfaces are built with dedicated frontend frameworks such as Flutter or Next.js.
-- Frappe Desk customizations are for admin/back-office operations only.
-
 ## Destructive Actions
 
 - Any destructive action that removes user data or records requires explicit confirmation before the request is sent.
@@ -27,6 +21,7 @@ description: Use when designing frontend destructive actions, confirmations, mod
 
 ## Modal Keyboard Accessibility (Escape to Close)
 
+- Close only the active overlay. Return the result to its owner and check that it remains active before acting. Block pointer input to embedded surfaces behind the overlay.
 - Desktop `Escape` dismisses only the topmost active modal, dialog, sheet, or overlay.
 - On open, focus its wrapper or first control; on close, restore trigger/underlying-dialog focus.
 - With unsaved form changes, `Escape` opens a discard confirmation instead. `Escape` can cancel that confirmation.
@@ -34,3 +29,9 @@ description: Use when designing frontend destructive actions, confirmations, mod
 ## Refresh And Invalidation
 
 - When one saved change must refresh multiple mounted components without navigation, use `event-based-refresh.md` or the platform's feature-local state/event mechanism.
+
+For Flutter dialogs and embedded views, read the [implementation notes](references/flutter.md).
+
+## Verification
+
+Check nested dismissal, focus restoration, unsaved edits, canceled actions, failed requests and input isolation over embedded content.

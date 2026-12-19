@@ -7,7 +7,7 @@ description: Use when branding Flutter admin logos, splash/login/sidebar surface
 
 For Desk use `frappe-app-branding.md`; for consumer icons/native splash use `flutter-mobile-branding.md`.
 
-Read `frontend-admin-panels.md` and `frontend-device-layout.md` first. Auth changes also need `frontend-auth-entry-ui.md`. Then apply `flutter-architecture.md`, `flutter-common-widgets.md` for shared logos, `flutter-theming.md` for visual tokens, and `flutter-linting.md`. Hosts/links/environment changes need `project-connections.md`.
+Read `frontend-admin-panels.md` and `frontend-device-layout.md` first. Auth changes also need `frontend-auth-entry-ui.md`. Then apply `app-architecture.md`, `frontend-components.md` for shared logos, `frontend-theming.md` for visual tokens, and `flutter-linting.md`. Hosts/links/environment changes need `project-connections.md`.
 
 ## Brand surfaces
 

@@ -15,7 +15,7 @@ Debug phone auth uses configured country/phone defaults; otherwise `+91 97447146
 
 ## Companions and verification
 
-Use `frontend-forms.md` for validation/submission/autofill, `frontend-country-code-picker.md` for phone country UI, `frontend-device-layout.md` for responsive behavior, then relevant platform auth/routing/performance adapters.
+Use `frontend-forms.md` for validation/submission/autofill, `frontend-country-code-picker.md` for phone country UI, `frontend-device-layout.md` for responsive behavior, and `frontend-phone-auth.md` for verification codes.
 
 Web credentials follow `frontend-api-client.md`: new token auth uses same-origin BFF/server-controlled or authenticated-encrypted HttpOnly credentials; login/logout CSRF and server authorization are separate from form presentation.
 

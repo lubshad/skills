@@ -19,21 +19,9 @@ Admin tables fill shell space with top controls/pagination reachable. Desktop ta
 
 ## Mobile PWA zoom and touch gestures
 
-For mobile PWAs in a browser or standalone, follow Any Service when the primary pointer is coarse **or** the viewport is at most 800 CSS pixels wide. Scope the rules to the PWA document, including portalled sheets and dropdowns. On shared origins, apply a root class only while the PWA is mounted. Leave ordinary websites, desktop review controls and native apps unchanged.
+For mobile PWAs in a browser or standalone, apply the touch policy when the primary pointer is coarse **or** the viewport is at most 800 CSS pixels wide. Scope the rules to the PWA document, including portalled sheets and dropdowns. On shared origins, apply a root class only while the PWA is mounted. Leave ordinary websites, desktop review controls and native apps unchanged.
 
-```css
-@media (pointer: coarse), (max-width: 800px) {
-  html.mobile-pwa {
-    touch-action: pan-x pan-y;
-    -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
-  }
-
-  html.mobile-pwa :is(input, textarea, select, [contenteditable="true"], [contenteditable=""], [contenteditable="plaintext-only"]) {
-    font-size: max(1rem, 16px);
-  }
-}
-```
+For browser styling, see the [scoped mobile PWA example](references/pwa-touch.md).
 
 - Restrict pinch and double-tap zoom where supported. Preserve both scrolling axes and test nested scrollers. Scope custom gesture handling to its control.
 - Keep editable text at least 16 CSS pixels to reduce iOS focus zoom. Preserve larger type and check computed styles after component overrides.
@@ -45,7 +33,9 @@ For prototypes/production/browser/standalone, clear **content and controls**, no
 
 Consume each inset once. Flowing headers/content inherit their spacer/parent clearance; fixed/absolute controls bypass flow and need own edge offsets from the same source plus intended gap, unless their containing block is already inset. Audit profile/menu/back, camera previews, notices, nav/actions, media controls, and landscape sides.
 
-Simulated profile insets/OS chrome belong only to desktop previews; actual mobile uses native values. Next.js uses `nextjs-responsive-scaling.md`; Flutter uses matching layout adapters.
+Simulated profile insets/OS chrome belong only to desktop previews; actual mobile uses native values.
+
+For Next.js CSS, shell or PWA layout, read the [implementation notes](references/nextjs.md).
 
 ## Verification
 

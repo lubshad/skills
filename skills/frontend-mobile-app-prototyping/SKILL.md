@@ -7,7 +7,7 @@ description: Use when building browser-hosted clickable mobile prototypes with d
 
 **Temporary services, production-quality UI.** Product-named features/screens/types, reusable components/tokens, controlled forms, deterministic sample data, and replaceable service boundaries. Keep review navigation/frame/profiles outside the product app.
 
-Read `frontend-device-layout.md`, then [the prototyping contract](PROTOTYPING.md) before building the review shell or device/mobile presentation. It owns complete journey controls, shell variants, fitting geometry, device accuracy, PWA delivery, and the viewport/zoom matrix. Read other shared behavior skills only for screens being built, then the platform adapter.
+Read `frontend-device-layout.md`, then [the prototyping contract](PROTOTYPING.md) before building the review shell or device/mobile presentation. It owns complete journey controls, shell variants, fitting geometry, device accuracy, PWA delivery, and the viewport/zoom matrix. Read other shared behavior skills only for screens being built, then matching implementation references.
 
 ## Invariants
 

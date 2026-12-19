@@ -5,6 +5,8 @@ description: Use when creating, editing, or reviewing Frappe APIs consumed by ex
 
 # Frappe API Contracts
 
+Read `backend-api-contracts.md` for the shared contract.
+
 Not for Desk-only methods. Implementation also reads `frappe-python.md`; file/image changes use `frappe-file-images.md`, outbound/long work `frappe-async-external-apis.md`.
 
 ## Stable responses

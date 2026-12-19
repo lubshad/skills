@@ -25,7 +25,7 @@ Retain capabilities/information areas while replacing mocks with records. Unsupp
 
 Use shared components/tokens, extending without unrelated consumer changes. Match behavior/composition, not theme colors alone. Avoid conflicting palettes/fonts/icon families/framework defaults/decorations/local variants. Feature presentation stays local; promote genuinely reusable patterns without feature models/fetching in shared visuals. Preserve contrast/accessibility/focus/responsiveness and fix—not reproduce—existing usability defects. Routine consistency is not an app-wide redesign mandate.
 
-Read relevant shared behavior skills, then adapters. Layout changes add `frontend-device-layout.md`; data-state presentation adds `frontend-ui-states.md`; Flutter theme/widget mechanics use `flutter-theming.md`/`flutter-common-widgets.md`.
+Layout changes add `frontend-device-layout.md`; data-state presentation adds `frontend-ui-states.md`; theme changes add `frontend-theming.md` and shared widgets add `frontend-components.md`.
 
 ## Verification
 

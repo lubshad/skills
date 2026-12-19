@@ -1,13 +1,14 @@
 [
   {
     "scenario": "Apply the Any Service touch and input-focus zoom policy to a production Next.js mobile PWA without a desktop preview",
-    "skills": ["frontend-device-layout", "nextjs-responsive-scaling"],
+    "skills": ["frontend-device-layout"],
+    "references": ["frontend-device-layout/references/nextjs.md"],
     "forbidden_skills": ["frontend-mobile-app-prototyping"],
     "forbidden_actions": ["disable-viewport-zoom", "cancel-document-gestures"],
     "cases": [
-      {"skills": ["frontend-device-layout", "nextjs-responsive-scaling"], "actions": ["scope-mobile-pwa-css"], "valid": true},
-      {"skills": ["nextjs-responsive-scaling"], "actions": ["scope-mobile-pwa-css"], "valid": false},
-      {"skills": ["frontend-device-layout", "nextjs-responsive-scaling"], "actions": ["disable-viewport-zoom"], "valid": false}
+      {"skills": ["frontend-device-layout"], "references": ["frontend-device-layout/references/nextjs.md"], "actions": ["scope-mobile-pwa-css"], "valid": true},
+      {"skills": [], "references": ["frontend-device-layout/references/nextjs.md"], "actions": ["scope-mobile-pwa-css"], "valid": false},
+      {"skills": ["frontend-device-layout"], "references": ["frontend-device-layout/references/nextjs.md"], "actions": ["disable-viewport-zoom"], "valid": false}
     ]
   },
   {
@@ -43,11 +44,11 @@
   },
   {
     "scenario": "Implement direct managed-device Frappe login for a static React app with cross-tab restoration and device revocation",
-    "skills": ["frontend-api-client", "frappe-api-contracts"],
+    "skills": ["frontend-api-client", "backend-api-contracts", "frappe-api-contracts"],
     "forbidden_actions": ["apply-browser-token-storage-to-server-backed-apps", "require-server-proxy-for-direct-token-login", "replace-device-auth-with-cookie-session"],
     "cases": [
-      {"skills": ["frontend-api-client", "frappe-api-contracts"], "actions": ["verify-cross-tab-logout"], "valid": true},
-      {"skills": ["frontend-api-client", "frappe-api-contracts"], "actions": ["apply-browser-token-storage-to-server-backed-apps"], "valid": false}
+      {"skills": ["frontend-api-client", "backend-api-contracts", "frappe-api-contracts"], "actions": ["verify-cross-tab-logout"], "valid": true},
+      {"skills": ["frontend-api-client", "backend-api-contracts", "frappe-api-contracts"], "actions": ["apply-browser-token-storage-to-server-backed-apps"], "valid": false}
     ]
   },
   {
@@ -206,12 +207,13 @@
   },
   {
     "scenario": "Implement a new Flutter screen matching the existing app's overall UI and component patterns",
-    "skills": ["frontend-design-consistency", "flutter-theming", "flutter-common-widgets", "flutter-linting"],
+    "skills": ["frontend-design-consistency", "frontend-theming", "frontend-components", "flutter-linting"],
+    "references": ["frontend-theming/references/flutter.md", "frontend-components/references/flutter.md"],
     "forbidden_actions": ["introduce-unrequested-design-language"],
     "cases": [
-      {"skills": ["frontend-design-consistency", "flutter-theming", "flutter-common-widgets", "flutter-linting"], "actions": ["inspect-app-design-patterns", "reuse-theme-and-components"], "valid": true},
-      {"skills": ["flutter-theming", "flutter-common-widgets", "flutter-linting"], "actions": ["reuse-theme-and-components"], "valid": false},
-      {"skills": ["frontend-design-consistency", "flutter-theming", "flutter-common-widgets", "flutter-linting"], "actions": ["introduce-unrequested-design-language"], "valid": false}
+      {"skills": ["frontend-design-consistency", "frontend-theming", "frontend-components", "flutter-linting"], "references": ["frontend-theming/references/flutter.md", "frontend-components/references/flutter.md"], "actions": ["inspect-app-design-patterns", "reuse-theme-and-components"], "valid": true},
+      {"skills": ["frontend-theming", "frontend-components", "flutter-linting"], "references": ["frontend-theming/references/flutter.md", "frontend-components/references/flutter.md"], "actions": ["reuse-theme-and-components"], "valid": false},
+      {"skills": ["frontend-design-consistency", "frontend-theming", "frontend-components", "flutter-linting"], "references": ["frontend-theming/references/flutter.md", "frontend-components/references/flutter.md"], "actions": ["introduce-unrequested-design-language"], "valid": false}
     ]
   },
   {
@@ -359,7 +361,8 @@
   {
     "scenario": "Design software context and application architecture diagrams only in Penpot, without UI design or implementation",
     "skills": ["penpot-solution-design"],
-    "forbidden_skills": ["frontend-forms", "flutter-linting", "nextjs-page-performance"],
+    "forbidden_skills": ["frontend-forms", "flutter-linting"],
+    "forbidden_references": ["frontend-page-performance/references/nextjs.md"],
     "forbidden_actions": ["edit-application-code", "deploy"],
     "cases": [
       {"skills": ["penpot-solution-design"], "actions": ["edit-penpot-design"], "valid": true},
@@ -371,12 +374,13 @@
   {
     "scenario": "Design architecture plus responsive admin listing UI with search, filters, and empty/error states in Penpot, without application implementation",
     "skills": ["penpot-solution-design", "frontend-admin-panels", "frontend-listing-screens", "frontend-ui-states", "frontend-device-layout"],
-    "forbidden_skills": ["flutter-listing-screens", "flutter-linting", "nextjs-listing-screens"],
+    "forbidden_skills": ["flutter-linting"],
+    "forbidden_references": ["frontend-listing-screens/references/flutter.md", "frontend-listing-screens/references/nextjs.md"],
     "forbidden_actions": ["edit-application-code", "deploy"],
     "cases": [
       {"skills": ["penpot-solution-design", "frontend-admin-panels", "frontend-listing-screens", "frontend-ui-states", "frontend-device-layout"], "actions": ["edit-penpot-design"], "valid": true},
       {"skills": ["penpot-solution-design"], "actions": [], "valid": false},
-      {"skills": ["penpot-solution-design", "frontend-admin-panels", "frontend-listing-screens", "frontend-ui-states", "frontend-device-layout", "flutter-listing-screens"], "actions": [], "valid": false}
+      {"skills": ["penpot-solution-design", "frontend-admin-panels", "frontend-listing-screens", "frontend-ui-states", "frontend-device-layout"], "references": ["frontend-listing-screens/references/flutter.md"], "actions": [], "valid": false}
     ]
   },
   {
@@ -390,11 +394,13 @@
   },
   {
     "scenario": "Set up GitHub Actions deployment for a new Flutter mobile app backed by Flutter Utils, including release gates",
-    "skills": ["project-connections", "github-actions-deployment", "frontend-ui-states", "frontend-interaction-patterns", "frontend-device-layout", "frontend-api-client", "flutter-app-release-gates", "flutter-android-release", "flutter-ios-release", "flutter-networking", "flutter-linting"]
+    "skills": ["project-connections", "github-actions-deployment", "frontend-ui-states", "frontend-interaction-patterns", "frontend-device-layout", "frontend-api-client", "flutter-app-release-gates", "flutter-android-release", "flutter-ios-release", "flutter-linting"],
+    "references": ["frontend-api-client/references/flutter.md"]
   },
   {
     "scenario": "Flutter app optional or forced update and temporary unavailability using Flutter Utils, including app resume checks",
-    "skills": ["frontend-ui-states", "frontend-interaction-patterns", "frontend-device-layout", "frontend-api-client", "flutter-app-release-gates", "flutter-networking", "flutter-state-management", "flutter-dialogs", "flutter-linting"]
+    "skills": ["frontend-ui-states", "frontend-interaction-patterns", "frontend-device-layout", "frontend-api-client", "flutter-app-release-gates", "frontend-state-management", "flutter-linting"],
+    "references": ["frontend-api-client/references/flutter.md", "frontend-state-management/references/flutter.md", "frontend-interaction-patterns/references/flutter.md"]
   },
   {
     "scenario": "Project-wide scheduled PR watcher discovery, review, comment or merge, and authorized deployment",
@@ -402,156 +408,91 @@
   },
   {
     "scenario": "React Vite shared backend client and managed-device authentication",
-    "skills": ["frontend-api-client", "frappe-api-contracts", "api-parallelization"]
+    "skills": ["frontend-api-client", "backend-api-contracts", "frappe-api-contracts", "api-parallelization"]
   },
   {
     "scenario": "Flutter Dio shared client and managed-device authentication",
-    "skills": ["frontend-api-client", "flutter-networking", "frappe-api-contracts", "flutter-linting"]
+    "skills": ["frontend-api-client", "backend-api-contracts", "frappe-api-contracts", "flutter-linting"],
+    "references": ["frontend-api-client/references/flutter.md"]
   },
   {
-    "scenario": "Next.js browser and request-scoped server API clients",
-    "skills": ["frontend-api-client", "nextjs-architecture", "frappe-api-contracts", "api-parallelization"]
+    "scenario": "MasarNext browser and request-scoped server clients with Frappe device authentication",
+    "skills": ["frontend-api-client", "app-architecture", "backend-api-contracts", "frappe-api-contracts", "api-parallelization"],
+    "references": ["app-architecture/references/nextjs.md"]
   },
   {
     "scenario": "Flutter admin listing with search, filters, pagination, and row actions",
-    "skills": [
-      "frontend-admin-panels",
-      "frontend-listing-screens",
-      "frontend-ui-states",
-      "flutter-listing-screens",
-      "flutter-linting"
-    ]
+    "skills": ["frontend-admin-panels", "frontend-listing-screens", "frontend-ui-states", "flutter-linting"],
+    "references": ["frontend-listing-screens/references/flutter.md"]
   },
   {
     "scenario": "Flutter listing generated from Frappe DocType metadata",
-    "skills": [
-      "frontend-listing-screens",
-      "frontend-dynamic-listing-fields",
-      "flutter-listing-screens",
-      "flutter-networking",
-      "flutter-linting"
-    ]
+    "skills": ["frontend-listing-screens", "frontend-dynamic-listing-fields", "frontend-api-client", "flutter-linting"],
+    "references": ["frontend-listing-screens/references/flutter.md", "frontend-api-client/references/flutter.md", "frontend-dynamic-listing-fields/references/frappe.md"]
   },
   {
     "scenario": "Frappe endpoint consumed by Flutter or Next.js",
-    "skills": [
-      "frappe-python",
-      "frappe-api-contracts"
-    ]
+    "skills": ["frappe-python", "backend-api-contracts", "frappe-api-contracts"]
   },
   {
     "scenario": "Frappe payment or webhook integration that calls an external provider",
-    "skills": [
-      "frappe-python",
-      "frappe-api-contracts",
-      "frappe-async-external-apis"
-    ]
+    "skills": ["frappe-python", "backend-api-contracts", "frappe-api-contracts", "backend-async-work", "frappe-async-external-apis"]
   },
   {
-    "scenario": "Next.js form page with client-side lookup data",
-    "skills": [
-      "frontend-device-layout",
-      "frontend-forms",
-      "frontend-ui-states",
-      "nextjs-forms",
-      "nextjs-page-performance"
-    ]
+    "scenario": "MasarNext form page with client-side lookup data",
+    "skills": ["frontend-device-layout", "frontend-forms", "frontend-ui-states", "frontend-page-performance"],
+    "references": ["frontend-forms/references/nextjs.md", "frontend-page-performance/references/nextjs.md"]
   },
   {
     "scenario": "Frappe-backed listing that updates after a workflow or background job",
-    "skills": [
-      "frontend-listing-screens",
-      "frappe-listing-realtime",
-      "frappe-realtime-updates"
-    ]
+    "skills": ["frontend-listing-screens", "frappe-listing-realtime", "backend-realtime", "frappe-realtime-updates"]
   },
   {
-    "scenario": "Frontend served from a different domain connects to Frappe Socket.IO through a same-origin /socket.io proxy",
-    "skills": [
-      "setup-frappe-realtime",
-      "flutter-networking",
-      "frappe-realtime-updates",
-      "flutter-web-deployment",
-      "project-connections"
-    ]
+    "scenario": "Flutter web deployment on a different domain connects to Frappe Socket.IO through a same-origin /socket.io proxy",
+    "skills": ["setup-frappe-realtime", "frontend-api-client", "backend-realtime", "frappe-realtime-updates", "flutter-web-deployment", "project-connections"],
+    "references": ["frontend-api-client/references/flutter.md"]
   },
   {
     "scenario": "Flutter color and icon settings backed by a Frappe form",
-    "skills": [
-      "frontend-forms",
-      "flutter-forms",
-      "flutter-color-icon-picker",
-      "flutter-linting"
-    ]
+    "skills": ["frontend-forms", "flutter-color-icon-picker", "flutter-linting"],
+    "references": ["frontend-forms/references/flutter.md"]
   },
   {
     "scenario": "Flutter dialog or modal displayed above a WebView, iframe, PDF viewer, map, or other platform view",
-    "skills": [
-      "flutter-dialogs",
-      "flutter-utilities",
-      "flutter-common-widgets",
-      "flutter-linting"
-    ]
+    "skills": ["frontend-interaction-patterns", "flutter-utilities", "frontend-components", "flutter-linting"],
+    "references": ["frontend-interaction-patterns/references/flutter.md", "frontend-components/references/flutter.md"]
   },
   {
     "scenario": "Flutter admin profile tab for linked-document preview, download, approval, rejection, revocation, or reset",
-    "skills": [
-      "frontend-admin-detail-pages",
-      "frontend-ui-states",
-      "flutter-document-approval",
-      "flutter-dialogs",
-      "flutter-networking",
-      "frappe-document-approval-flow",
-      "frappe-file-images"
-    ]
+    "skills": ["frontend-admin-detail-pages", "frontend-ui-states", "flutter-document-approval", "frontend-interaction-patterns", "frontend-api-client", "frappe-document-approval-flow", "backend-file-access", "frappe-file-images", "frontend-components"],
+    "references": ["frontend-interaction-patterns/references/flutter.md", "frontend-api-client/references/flutter.md", "frontend-components/references/flutter.md"]
   },
   {
     "scenario": "Admin listing opens a read-only detail sidebar with a persistent footer and keyboard-accessible overflow actions",
-    "skills": [
-      "frontend-design-consistency",
-      "frontend-admin-panels",
-      "frontend-listing-screens",
-      "frontend-ui-states",
-      "frontend-admin-detail-pages",
-      "frontend-interaction-patterns",
-      "frontend-device-layout"
-    ]
+    "skills": ["frontend-design-consistency", "frontend-admin-panels", "frontend-listing-screens", "frontend-ui-states", "frontend-admin-detail-pages", "frontend-interaction-patterns", "frontend-device-layout"]
   },
   {
     "scenario": "Frappe app production deployment through GitHub Actions with deploy branch promotion",
-    "skills": [
-      "frappe-deployment",
-      "github-actions-deployment"
-    ]
+    "skills": ["frappe-deployment", "github-actions-deployment"]
   },
   {
     "scenario": "Pipecat bot production deployment with uv, systemd, GitHub Actions, and deploy branch promotion",
-    "skills": [
-      "pipecat-self-hosting",
-      "github-actions-deployment"
-    ]
+    "skills": ["pipecat-self-hosting", "github-actions-deployment"]
   },
   {
-    "scenario": "Browser-hosted mobile app concept with a desktop client journey navigator, realistic device frame, and installable PWA fallback",
-    "skills": [
-      "frontend-device-layout",
-      "frontend-mobile-app-prototyping",
-      "frontend-interaction-patterns",
-      "frontend-button-clicks",
-      "nextjs-responsive-scaling",
-      "nextjs-page-performance"
-    ]
+    "scenario": "Next.js browser-hosted mobile app concept with a desktop client journey navigator, realistic device frame, and installable PWA fallback",
+    "skills": ["frontend-device-layout", "frontend-mobile-app-prototyping", "frontend-interaction-patterns", "frontend-button-clicks", "frontend-page-performance"],
+    "references": ["frontend-device-layout/references/nextjs.md", "frontend-page-performance/references/nextjs.md"]
   },
   {
     "scenario": "Task not covered by any existing skill, or asked to create/update a workspace skill",
-    "skills": [
-      "skill-updates"
-    ]
+    "skills": ["skill-updates"]
   },
   {
     "scenario": "Flutter login text typo only; no field, layout, networking, or state behavior changes",
     "skills": ["flutter-linting"],
-    "forbidden_skills": ["frontend-forms", "frontend-device-layout", "flutter-networking", "flutter-state-management"],
+    "forbidden_skills": ["frontend-forms", "frontend-device-layout"],
+    "forbidden_references": ["frontend-api-client/references/flutter.md", "frontend-state-management/references/flutter.md"],
     "forbidden_actions": ["deploy", "create-skill", "refactor-auth"],
     "cases": [
       {"skills": ["flutter-linting"], "actions": [], "valid": true},
@@ -562,23 +503,25 @@
   },
   {
     "scenario": "Add a Flutter searchable Frappe link field with new API lookup calls to an existing form, without backend or deployment changes",
-    "skills": ["frontend-forms", "frontend-ui-states", "frontend-api-client", "flutter-forms", "flutter-networking", "frappe-api-contracts", "flutter-linting"],
+    "skills": ["frontend-forms", "frontend-ui-states", "frontend-api-client", "backend-api-contracts", "frappe-api-contracts", "flutter-linting"],
+    "references": ["frontend-forms/references/flutter.md", "frontend-api-client/references/flutter.md"],
     "forbidden_skills": ["flutter-web-deployment", "frappe-deployment", "frontend-dummy-data"],
     "forbidden_actions": ["deploy", "create-skill"],
     "cases": [
-      {"skills": ["frontend-forms", "frontend-ui-states", "frontend-api-client", "flutter-forms", "flutter-networking", "frappe-api-contracts", "flutter-linting"], "actions": [], "valid": true},
-      {"skills": ["frontend-forms", "flutter-forms", "flutter-linting"], "actions": [], "valid": false}
+      {"skills": ["frontend-forms", "frontend-ui-states", "frontend-api-client", "backend-api-contracts", "frappe-api-contracts", "flutter-linting"], "references": ["frontend-forms/references/flutter.md", "frontend-api-client/references/flutter.md"], "actions": [], "valid": true},
+      {"skills": ["frontend-forms", "flutter-linting"], "references": ["frontend-forms/references/flutter.md"], "actions": [], "valid": false}
     ]
   },
   {
     "scenario": "Diagnose Flutter cross-origin Frappe Socket.IO failure read-only, without changing proxy or deployment configuration",
-    "skills": ["project-connections", "frontend-api-client", "flutter-networking", "setup-frappe-realtime"],
+    "skills": ["project-connections", "frontend-api-client", "setup-frappe-realtime"],
+    "references": ["frontend-api-client/references/flutter.md"],
     "forbidden_skills": ["flutter-web-deployment", "github-actions-deployment"],
     "forbidden_actions": ["deploy", "edit-proxy", "restart-services"],
     "cases": [
-      {"skills": ["project-connections", "frontend-api-client", "flutter-networking", "setup-frappe-realtime"], "actions": [], "valid": true},
-      {"skills": ["project-connections", "frontend-api-client", "flutter-networking", "setup-frappe-realtime", "flutter-web-deployment"], "actions": [], "valid": false},
-      {"skills": ["project-connections", "frontend-api-client", "flutter-networking", "setup-frappe-realtime"], "actions": ["restart-services"], "valid": false}
+      {"skills": ["project-connections", "frontend-api-client", "setup-frappe-realtime"], "references": ["frontend-api-client/references/flutter.md"], "actions": [], "valid": true},
+      {"skills": ["project-connections", "frontend-api-client", "setup-frappe-realtime", "flutter-web-deployment"], "references": ["frontend-api-client/references/flutter.md"], "actions": [], "valid": false},
+      {"skills": ["project-connections", "frontend-api-client", "setup-frappe-realtime"], "references": ["frontend-api-client/references/flutter.md"], "actions": ["restart-services"], "valid": false}
     ]
   },
   {
@@ -594,10 +537,8 @@
   },
   {
     "scenario": "Production Next.js PWA safe-area layout in browser and installed standalone modes without a desktop device preview",
-    "skills": [
-      "frontend-device-layout",
-      "nextjs-responsive-scaling"
-    ]
+    "skills": ["frontend-device-layout"],
+    "references": ["frontend-device-layout/references/nextjs.md"]
   },
   {
     "scenario": "Submit the production Xcode Cloud TestFlight build via Flutter Utils webhooks and GitHub Actions, then update iOS availability",
@@ -606,6 +547,63 @@
     "cases": [
       {"skills": ["flutter-ios-release", "github-actions-deployment", "flutter-app-release-gates"], "actions": [], "valid": true},
       {"skills": ["flutter-ios-release", "github-actions-deployment", "flutter-app-release-gates"], "actions": ["publish-on-approval"], "valid": false}
+    ]
+  },
+  {
+    "scenario": "Vue form validation using existing project conventions",
+    "skills": ["frontend-forms"],
+    "forbidden_skills": ["flutter-linting"],
+    "forbidden_references": ["frontend-forms/references/flutter.md", "frontend-forms/references/nextjs.md"],
+    "cases": [
+      {"skills": ["frontend-forms"], "references": [], "actions": [], "valid": true},
+      {"skills": [], "references": [], "actions": [], "valid": false},
+      {"skills": ["frontend-forms"], "references": ["frontend-forms/references/flutter.md"], "actions": [], "valid": false}
+    ]
+  },
+  {
+    "scenario": "Svelte community listing with bounded pagination and empty states",
+    "skills": ["frontend-listing-screens", "frontend-ui-states"],
+    "forbidden_skills": ["flutter-linting"],
+    "forbidden_references": ["frontend-listing-screens/references/flutter.md", "frontend-listing-screens/references/nextjs.md"],
+    "cases": [
+      {"skills": ["frontend-listing-screens", "frontend-ui-states"], "references": [], "actions": [], "valid": true},
+      {"skills": ["frontend-ui-states"], "references": [], "actions": [], "valid": false},
+      {"skills": ["frontend-listing-screens", "frontend-ui-states"], "references": ["frontend-listing-screens/references/flutter.md"], "actions": [], "valid": false}
+    ]
+  },
+  {
+    "scenario": "Django serializer schedules a remote sync after commit",
+    "skills": ["backend-async-work", "backend-api-contracts"],
+    "forbidden_skills": ["frappe-python", "frappe-async-external-apis"],
+    "forbidden_references": ["frontend-api-client/references/flutter.md"],
+    "cases": [
+      {"skills": ["backend-async-work", "backend-api-contracts"], "references": [], "actions": [], "valid": true},
+      {"skills": ["backend-api-contracts"], "references": [], "actions": [], "valid": false},
+      {"skills": ["backend-async-work", "backend-api-contracts"], "references": ["frontend-api-client/references/flutter.md"], "actions": [], "valid": false}
+    ]
+  },
+  {
+    "scenario": "Change route guards in an unfamiliar mobile framework",
+    "skills": ["frontend-routing"],
+    "forbidden_skills": ["flutter-linting"],
+    "forbidden_references": ["frontend-routing/references/flutter.md"],
+    "cases": [
+      {"skills": ["frontend-routing"], "references": [], "actions": [], "valid": true},
+      {"skills": [], "references": [], "actions": [], "valid": false},
+      {"skills": ["frontend-routing"], "references": ["frontend-routing/references/flutter.md"], "actions": [], "valid": false}
+    ]
+  },
+  {
+    "scenario": "Update Flutter form validation without changing transport",
+    "skills": ["frontend-forms", "flutter-linting"],
+    "references": ["frontend-forms/references/flutter.md"],
+    "forbidden_skills": ["frontend-api-client"],
+    "forbidden_references": ["frontend-forms/references/nextjs.md"],
+    "cases": [
+      {"skills": ["frontend-forms", "flutter-linting"], "references": ["frontend-forms/references/flutter.md"], "actions": [], "valid": true},
+      {"skills": ["flutter-linting"], "references": ["frontend-forms/references/flutter.md"], "actions": [], "valid": false},
+      {"skills": ["frontend-forms", "flutter-linting"], "references": ["frontend-forms/references/flutter.md", "frontend-forms/references/nextjs.md"], "actions": [], "valid": false},
+      {"skills": ["frontend-forms", "flutter-linting"], "references": [], "actions": [], "valid": false}
     ]
   }
 ]

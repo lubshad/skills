@@ -21,6 +21,24 @@ class RoutingTests(unittest.TestCase):
 			with self.subTest(skills=skills, actions=actions):
 				self.assertTrue(route_errors(self.scenario, skills, actions))
 
+	def test_framework_reference_is_conditional(self):
+		path = "forms/references/mobile.md"
+		route = {"scenario": "Mobile form", "skills": ["forms"], "references": [path]}
+		self.assertTrue(route_errors(route, ["forms"], []))
+		self.assertFalse(route_errors(route, ["forms"], [], [path]))
+		self.assertFalse(validate_scenarios([route], self.active, {path}))
+		self.assertTrue(validate_scenarios([route], self.active, set()))
+		self.assertTrue(validate_scenarios(
+			[{**route, "forbidden_references": [path]}], self.active, {path}
+		))
+
+	def test_unrelated_reference_rejected(self):
+		path = "forms/references/mobile.md"
+		route = {**self.scenario, "forbidden_references": [path]}
+		self.assertTrue(route_errors(route, ["lint"], [], [path]))
+		route["cases"] = [{"skills": ["lint"], "actions": [], "references": ["missing"], "valid": True}]
+		self.assertTrue(validate_scenarios([route], self.active, {path}))
+
 	def test_legacy_schema(self):
 		self.assertEqual(validate_scenarios([{"scenario": "Legacy", "skills": ["lint"]}], self.active), [])
 
@@ -35,7 +53,7 @@ class RoutingTests(unittest.TestCase):
 		self.assertTrue(validate_scenarios([self.scenario], self.active))
 
 	def test_malformed_values_do_not_crash(self):
-		for field in ("skills", "forbidden_skills", "forbidden_actions"):
+		for field in ("skills", "forbidden_skills", "forbidden_actions", "references", "forbidden_references"):
 			for value in (None, "lint", [{}], [1], [""]):
 				with self.subTest(field=field, value=value):
 					self.assertTrue(validate_scenarios([{**self.scenario, field: value}], self.active))

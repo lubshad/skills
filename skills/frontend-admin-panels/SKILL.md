@@ -11,7 +11,7 @@ Desktop-first shells use stable side navigation, compact top bar, dense aligned 
 
 Listings fill shell height without unnecessary body padding. Keep controls/headers/pagination outside row scrolling. One aligned toolbar: left search/filters/compact selected-count actions; right Refresh/Add (primary when allowed). Dense consistent headers/shading/alignment/overflow and compact desktop page-size/navigation/count footers follow `frontend-listing-screens.md`.
 
-Confirm destructive/high-impact actions with record context before requests. Preserve input where practical, give clear errors/retry, and avoid silent failures. Desk serves internal administration; user products belong in Flutter/Next.js.
+Confirm destructive/high-impact actions with record context before requests. Preserve input where practical, give clear errors/retry, and avoid silent failures.
 
 ## Verification
 

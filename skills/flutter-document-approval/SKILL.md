@@ -5,7 +5,7 @@ description: Use when implementing or reviewing Flutter linked-document listing,
 
 # Flutter Document Approval
 
-Read `frontend-admin-detail-pages.md`, `frontend-ui-states.md`, and `frontend-interaction-patterns.md` for placement/states/confirmation; then `flutter-common-widgets.md`, `flutter-dialogs.md`, and `flutter-networking.md`. Backend contracts: `frappe-document-approval-flow.md`, `frappe-file-images.md`.
+Read `frontend-admin-detail-pages.md`, `frontend-ui-states.md`, and `frontend-interaction-patterns.md` for placement/states/confirmation; then `frontend-components.md` and `frontend-api-client.md`. Backend contracts: `frappe-document-approval-flow.md`, `frappe-file-images.md`.
 
 ## Ownership and display
 

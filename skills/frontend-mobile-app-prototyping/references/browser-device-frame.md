@@ -79,7 +79,7 @@ At the chosen mobile/tablet breakpoint:
 
 - Remove all chassis padding, borders, shadows, side controls, cutouts, and review labels.
 - Reset transforms.
-- Clear measured desktop slot dimensions and scale overrides. Let the frame wrappers inherit `100%` width and height from the bounded mobile app shell; follow `nextjs-responsive-scaling.md` for Next.js viewport ownership.
+- Clear measured desktop slot dimensions and scale overrides. Let the frame wrappers inherit `100%` width and height from the bounded mobile app shell; follow `frontend-device-layout.md` for Next.js viewport ownership.
 - Use safe-area environment values where fixed controls approach physical screen edges.
 
 ## Common Failures

@@ -20,6 +20,8 @@ description: Use when designing carousel or slider UX, behavior, responsiveness,
 
 Use the approved library's timers/drag behavior and platform sizing tokens. Autoplay must allow reading and interaction.
 
-## Platform Adapters
+For MasarNext sliders, read the [implementation notes](references/nextjs.md).
 
-- Next.js Swiper implementation details live in `nextjs-carousels.md`.
+## Verification
+
+Check responsive slide widths, swipe, keyboard navigation, pause and readable dwell time where applicable.

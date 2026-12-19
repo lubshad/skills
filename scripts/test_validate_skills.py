@@ -33,6 +33,21 @@ class SkillValidatorTests(unittest.TestCase):
 			capture_output=True, text=True, timeout=10,
 		)
 
+	def test_shared_guidance_keeps_framework_code_in_references(self):
+		skill = self.root / "skills" / "frontend-dummy-data"
+		skill.mkdir()
+		self.index.write_text("| `example.md` | Example |\n| `frontend-dummy-data.md` | Autofill |\n")
+		entry = skill / "SKILL.md"
+		header = "---\nname: frontend-dummy-data\ndescription: Use when testing.\n---\n# Autofill\n"
+		entry.write_text(header + "Use `kDebugMode`.\n")
+		self.assertIn("move stack implementation", self.run_validator().stdout)
+		(skill / "references").mkdir()
+		(skill / "references/flutter.md").write_text("Use `kDebugMode`.\n")
+		entry.write_text(header + "For Flutter see [guards](references/flutter.md).\n")
+		result = self.run_validator()
+		self.assertEqual(result.returncode, 0, result.stderr)
+		self.assertNotIn("quality warnings", result.stdout)
+
 	def test_missing_index_entry_fails(self):
 		self.index.write_text("# Empty index\n", encoding="utf-8")
 		result = self.run_validator()

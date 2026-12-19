@@ -17,5 +17,9 @@ Do not blur keyboard-focused controls for inline actions such as toggles, pagina
 
 ## Implementation References
 
-- Flutter and Next.js examples: `references/platform-implementations.md`.
+- For touch and focus implementation examples, see [platform controls](references/platform-implementations.md).
 - Follow the relevant platform's accessibility, focus, and haptic conventions before adding shared button behavior.
+
+## Verification
+
+Check keyboard focus, soft keyboard dismissal, supported touch feedback and one action per activation.

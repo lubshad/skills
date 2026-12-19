@@ -16,8 +16,7 @@ live forced update or changing site policy before a release is available.
 
 Read shared UI skills first: `frontend-ui-states.md`,
 `frontend-interaction-patterns.md`, `frontend-device-layout.md`, and
-`frontend-api-client.md`. Then apply `flutter-networking.md`,
-`flutter-state-management.md`, `flutter-dialogs.md`, `flutter-utilities.md`, and
+`frontend-api-client.md`. Then apply `frontend-state-management.md`, `flutter-utilities.md`, and
 `flutter-linting.md`. Read `project-connections.md` to identify the correct
 backend/environment. Independent startup requests follow `api-parallelization.md`.
 

@@ -28,8 +28,10 @@ Add `Icon` to schema supported types and map to `FrappeFieldType.icon`; recogniz
 
 Use normal `/api/resource/{Doctype}` strings and request icon/color as `extraFields`. Send icon empty-string defaults and fallback hex when empty; validate submitted hex.
 
-## Styling and verification
+## Styling
 
 Color triggers: fill alpha .1, border .3; swatches border .85/1.4px and shadow .18/blur 8/offset (0,2). Icon badges: fill .12, border .18; trigger surface/border tokens. Badge radius 10 at ≥36px, otherwise 8; icon sizes 20/16. Triggers use 10px radius/`InkWell`; errors use `AppTheme.danger` below the field.
+
+## Verification
 
 Verify create/edit/list round-trips, pre-request invalid-hex rejection, and keyboard/touch selection at desktop/narrow widths.

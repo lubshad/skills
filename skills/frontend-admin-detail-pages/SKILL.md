@@ -5,7 +5,7 @@ description: Use when designing admin detail pages, read-only detail sidebars, t
 
 # Admin Detail Pages
 
-Owns full-record task surfaces and dedicated read-only detail sidebars; adapters own state/routing/API syntax and components. Open full-page tasks directly unless the product explicitly uses a detail sidebar for browsing. Fetch current full data by stable ID; row objects are only optional route hints. Metadata starts at page level in parallel; the overview reuses loaded state, never refetches the same record.
+Owns full-record task surfaces and dedicated read-only detail sidebars. Open full-page tasks directly unless the product explicitly uses a detail sidebar for browsing. Fetch current full data by stable ID; row objects are only optional route hints. Metadata starts at page level in parallel; the overview reuses loaded state, never refetches the same record.
 
 ## Header and composition
 
@@ -30,10 +30,6 @@ Put record-level actions in a persistent bottom-right footer, outside the scroll
 Support initial loading, retryable load error, saving/save error, and plain missing-value fallbacks (`Not set`, `No email`). Keep loaded data on refresh/save failure.
 
 Reusable shimmer mirrors final height: left tab-row plus field-section rows, optional desktop overview rail. Initial record load can shimmer both; when record exists but metadata waits, shimmer only the form because the rail can use loaded state.
-
-## Adapters and verification
-
-Flutter uses relevant `flutter-forms.md`, `flutter-state-management.md`, `flutter-routing.md`, `flutter-common-widgets.md`, and `flutter-linting.md`; Next.js uses relevant `nextjs-forms.md`, `nextjs-page-performance.md`, `nextjs-responsive-scaling.md`, and routing/data guidance.
 
 ## Verification
 

@@ -5,7 +5,7 @@ description: Use when designing or reviewing form UX, form button styling, valid
 
 # Forms
 
-Shared UX for create/edit, onboarding, profile, persisted-filter forms, and reusable form controls. Platform adapters own syntax.
+Shared UX for create/edit, onboarding, profile, persisted-filter forms, and reusable form controls.
 
 Exclude copy-only changes, one-click confirmations, stateless search boxes, and display-only pages. For compact inline controls, apply only relevant validation and input rules.
 
@@ -14,7 +14,6 @@ Exclude copy-only changes, one-click confirmations, stateless search boxes, and 
 - Visual changes: `frontend-design-consistency.md` first.
 - Remote loading or save failures: `frontend-ui-states.md`.
 - Destructive or modal flows: `frontend-interaction-patterns.md`.
-- Implementation: `flutter-forms.md` or `nextjs-forms.md`.
 - Autofill changes: `frontend-dummy-data.md`.
 
 ## Layout and actions
@@ -43,13 +42,17 @@ Validate required fields before submission. Show field-level errors on blur or s
 - Numbers: reject non-numeric input; enforce applicable bounds.
 - Dates: reject future birth dates. Reject past expiry dates for new active credentials by default; permit historical expiry in explicitly supported edit/import workflows.
 
-Match keyboards to email, phone/OTP (telephone/numeric), decimal, integer (numeric), URL, multiline, and search inputs. Obscure passwords. Set supported autocomplete/autofill hints; adapters own syntax.
+Match keyboards to email, phone/OTP (telephone/numeric), decimal, integer (numeric), URL, multiline, and search inputs. Obscure passwords. Set supported autocomplete/autofill hints.
 
 ## Save and development autofill
 
 On success, update the parent list/detail immediately, without manual refresh or a navigation round-trip.
 
 Default to dev-only autofill for non-trivial entry forms using the shared platform generator and the same controlled state as manual input. Copy-only edits do not trigger it. Credentials, OTP, payment, and sensitive forms require an explicit safe testing requirement.
+
+For Flutter implementation, read the [implementation notes](references/flutter.md).
+
+For MasarNext form controls, read the [implementation notes](references/nextjs.md).
 
 ## Verification
 

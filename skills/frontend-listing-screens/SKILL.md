@@ -7,11 +7,11 @@ description: Use when designing listings, tables, collection search/filter, pagi
 
 Not a mandate for full controls on static options, summaries, or short embedded related records. Apply only relevant remote/mutable behavior; no unsupported search/filter/delete/selection.
 
-Read `frontend-ui-states.md`; admin adds `frontend-admin-panels.md`; use Flutter/Next.js listing adapter, metadata companion when generated, and `frappe-listing-realtime.md` after adapter for server-pushed changes.
+Read `frontend-ui-states.md`; admin listings add `frontend-admin-panels.md`. For generated columns read `frontend-dynamic-listing-fields.md`; server events add `backend-realtime.md`.
 
 ## Bound data and query state
 
-Fetch only row/card fields; details load on demand. Backend/API handles search/filter, with bounded pagination/Load more/infinite/scoped lazy loads, never unbounded client filtering. Query/filter/sort/category changes reset first page. Search/metadata-inline text reacts through per-character debounced `onChanged` (~300ms); Enter/submit forces immediate search.
+Fetch only row/card fields; details load on demand. Backend/API handles search/filter, with bounded pagination/Load more/infinite/scoped lazy loads, never unbounded client filtering. Query/filter/sort/category changes reset first page. Search/metadata-inline text reacts through per-character debounced input events (~300ms); Enter/submit forces immediate search.
 
 Listings need pagination/equivalent, search, multiple filters where supported, refresh/retry, initial/incremental loading, empty/no-results/error states, and primary View where details exist. Delete requires permission/lifecycle support; other row actions require task scope.
 
@@ -29,9 +29,15 @@ If the product uses a listing detail sidebar, preserve the list state on close a
 
 ## Pagination and devices
 
+For incremental loads, retain existing results on failure and offer retry. Prevent duplicate requests and rows. Hide Load more at the end. Bound page sizes on the server; where exact totals are unnecessary, one extra row can indicate whether more results exist.
+
 Default size **20**, global choices exactly **10,20,50,100**; exceptions need explicit task/reason. Load persisted preference before first fetch and save before/when reloading first page. Generic pagination accepts values/callbacks; feature/store/repository persists.
 
 Mobile uses tiles/compact cards, pull-to-refresh where supported, infinite/Load more rather than page numbers, and no page-size selector. Shared skeletons mirror real row selection/action/content regions and density, without extra outer padding or feature-local placeholder reinvention.
+
+For Flutter implementation, read the [implementation notes](references/flutter.md).
+
+For MasarNext collections, read the [implementation notes](references/nextjs.md).
 
 ## Verification
 

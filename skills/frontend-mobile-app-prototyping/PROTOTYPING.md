@@ -140,7 +140,7 @@ On actual mobile and tablet-width browsers:
 - Hide simulated operating-system chrome, including prototype status bars, clocks, signal indicators, and home indicators. These belong only to the desktop device preview.
 - Render the product edge-to-edge at the real browser viewport.
 - Use the shared bounded-app scroll behavior from `frontend-device-layout.md`. Review/frame wrappers must inherit the product viewport on mobile, not impose the desktop preview's dimensions.
-- Follow the platform adapter for viewport sizing, wrapper constraints, explicit scrollers, keyboard handling, and edge-to-edge metadata. For Next.js, these live in `nextjs-responsive-scaling.md` and apply equally to production PWAs; do not duplicate shell-height workarounds here.
+- Follow the platform adapter for viewport sizing, wrapper constraints, explicit scrollers, keyboard handling, and edge-to-edge metadata. For Next.js, these live in `frontend-device-layout.md` and apply equally to production PWAs; do not duplicate shell-height workarounds here.
 - Preserve top safe-area spacing after hiding a simulated status bar so product controls do not collide with a notch, Dynamic Island, or native status indicators.
 - Use the selected device profile's safe-area values only inside the desktop preview. Switch the shared content-clearance source to native browser insets on actual devices; do not carry preview offsets into the mobile/PWA layout.
 - Set the browser and manifest theme colors to an intentional product-shell color so browser chrome and launch transitions do not expose an unrelated dark strip.

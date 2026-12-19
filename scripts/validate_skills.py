@@ -19,6 +19,7 @@ SKILL_PREFIXES = (
 	"admin-",
 	"api-",
 	"app-",
+	"backend-",
 	"coreaxis-",
 	"country-",
 	"event-",
@@ -31,6 +32,10 @@ SKILL_PREFIXES = (
 	"pipecat-",
 	"project-",
 	"setup-",
+)
+SHARED_IMPLEMENTATION = re.compile(
+	r"lib/core/|src/(?:app|components)/|\b(?:kDebugMode|BuildContext|Future\.wait|useEffect|"
+	r"frappe\.(?:get_doc|enqueue)|NEXT_PUBLIC_\w+)\b|^```(?:dart|tsx|jsx)\b", re.MULTILINE
 )
 QUALITY_LENGTH_THRESHOLD = 100
 ABSOLUTE_WORD = re.compile(r"\b(?:always|never)\b", re.IGNORECASE)
@@ -126,12 +131,11 @@ def quality_warnings(skills_dir: Path) -> list[str]:
 			)
 		if (
 			entry_point
-			and skill_file.parent.name.startswith("frontend-")
-			and skill_file.parent.name != "frontend-dummy-data"
-			and "lib/core/" in content
+			and skill_file.parent.name.startswith(("frontend-", "backend-", "app-"))
+			and SHARED_IMPLEMENTATION.search(content)
 		):
 			warnings.append(
-				f"{skill_file}: shared frontend skill contains platform-specific implementation details"
+				f"{skill_file}: move stack implementation details to a conditional reference"
 			)
 		absolute_lines = sum(bool(ABSOLUTE_WORD.search(line)) for line in content.splitlines())
 		if absolute_lines > 10:

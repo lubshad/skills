@@ -5,7 +5,9 @@ description: Use when writing, reviewing, or pushing Python changes in Frappe ap
 
 # Frappe Python
 
-Apply to Python backend code, including existing commits when pushing a PR. Skip for configuration-only JSON, fixtures, or frontend code.
+Use Desk for internal administration. User-facing products use a dedicated frontend with Frappe as the API provider.
+
+Apply to Frappe Python backend code, including existing commits when pushing a PR. Skip for configuration-only JSON, fixtures, or frontend code.
 
 ## Read by branch
 

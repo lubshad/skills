@@ -13,7 +13,9 @@ Reuse shared components and consistent layout-matching skeletons for initial lis
 
 Empty titles are brief/factual; descriptions explain expected content/recovery. True empty offers Add when permitted; no-results suggests adjusted/cleared filters. Errors are human-readable, secret-safe, product-styled, with retry when supported—not raw exceptions or browser alerts.
 
-Listings use `frontend-listing-screens.md`; forms/mutations `frontend-forms.md`. Flutter widgets follow `flutter-common-widgets.md`; Next.js follows `nextjs-empty-states.md`.
+Listings use `frontend-listing-screens.md`; forms/mutations `frontend-forms.md`.
+
+For Next.js projects with the shared EmptyState component, read the [implementation notes](references/nextjs.md).
 
 ## Verification
 

@@ -5,6 +5,8 @@ description: Use when backend changes must refresh mounted clients through Frapp
 
 # Frappe Realtime
 
+Read `backend-realtime.md` for the shared contract.
+
 Read matching shared UI rules before adapters: listings use `frontend-listing-screens.md` → adapter → `frappe-listing-realtime.md`; admin details use `frontend-admin-panels.md` → `frontend-forms.md` → `frontend-ui-states.md` → `frontend-admin-detail-pages.md` → adapter; Desk filters use `frontend-admin-panels.md` → `frappe-list-filters.md`.
 
 ## Persist before notifying

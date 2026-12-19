@@ -5,7 +5,7 @@ description: Use when changing frontend API calls, shared clients, auth headers,
 
 # Frontend API Client
 
-Shared transport/auth behavior for browser/mobile/desktop/SSR. Read before platform adapters: `flutter-networking.md`, `nextjs-architecture.md`, or [browser client](references/browser-client.md). Frappe auth adds `frappe-api-contracts.md`; independent loads `api-parallelization.md`; prototype integration `frontend-design-consistency.md` (not transport-only visual audits).
+For browser fetch or static managed-device login, read the [browser client](references/browser-client.md). Independent loads add `api-parallelization.md`; working prototype integration adds `frontend-design-consistency.md`.
 
 ## One client per security boundary
 
@@ -17,7 +17,7 @@ Explicit request modes: authenticated, public, cookie-session—not inferred nam
 
 ## Web authentication boundaries
 
-For static React apps that require managed-device API login, use the direct-token setup in the [browser client reference](references/browser-client.md). It uses origin-scoped `localStorage` so tabs share a login without a server runtime. Do not apply this storage policy to other authentication modes.
+Keep existing direct-token login scoped to the approved static client. The browser reference defines its cross-tab storage policy. Other authentication modes require their own storage boundary.
 
 For server-backed web apps, prefer a same-origin BFF. Keep upstream secrets, refresh tokens, and source metadata server-controlled, in sessions keyed by opaque HttpOnly cookies or purpose-bound authenticated-encrypted HttpOnly payloads. HttpOnly alone is not encryption. Keep BFF credentials out of browser storage and browser-visible responses.
 
@@ -32,6 +32,10 @@ Logout revokes supported upstream device/refresh credentials, then clears browse
 One expiration effect per login, routed by existing auth/UI. Compare failed-request credential snapshot/generation: stale unauthorized results cannot erase a newer login. Public-login failures do not invalidate unrelated sessions; 403 authorization denial is not automatically expiration. Network/abort/timeout failures preserve auth and request semantics.
 
 No hidden mutation retries, refresh loops, or serialization; retry/refresh needs a documented bounded contract. Preserve JSON, forms, multipart boundaries, required response types, and feature-readable bodies. Follow established response-or-normalized-error convention; parsing must not consume bodies irretrievably.
+
+For Flutter transport and realtime, read the [implementation notes](references/flutter.md).
+
+For MasarNext requests read the [server and browser boundaries](../app-architecture/references/nextjs.md).
 
 ## Verification
 

@@ -11,7 +11,7 @@ For admin web shells use `flutter-admin-branding.md`; release automation belongs
 
 Inspect the app and use `question` for every missing input: visible name; tagline/description; icon path (default `assets/pngs/app_icon.png`); in-app splash and native-launch colors; primary/accent colors; typography (keep existing/system/custom); whether auth shows the tagline; and whether Android/iOS share the display name. Offer concise choices/custom answers. Do not guess. If the icon is absent, stop for a provided file or confirmed existing alternative; no generation without a valid source.
 
-Read `frontend-auth-entry-ui.md` and applicable shared layout guidance before changing those surfaces. Apply `flutter-architecture.md`, `flutter-common-widgets.md` for logos, `flutter-theming.md`, and `flutter-linting.md`; use `flutter-utilities.md` for splash/auth/config/run behavior. Release changes need `flutter-android-release.md` or `flutter-ios-release.md`.
+Read `frontend-auth-entry-ui.md` and applicable shared layout guidance before changing those surfaces. Apply `app-architecture.md`, `frontend-components.md` for logos, `frontend-theming.md`, and `flutter-linting.md`; use `flutter-utilities.md` for splash/auth/config/run behavior. Release changes need `flutter-android-release.md` or `flutter-ios-release.md`.
 
 1. Identify app root/surfaces and validate the source asset, preferably square PNG ≥1024px.
 2. Collect missing inputs; update asset declarations and generator config in `pubspec.yaml`.

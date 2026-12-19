@@ -5,7 +5,7 @@ description: Use when Frappe calls external APIs, webhooks, payment/storage prov
 
 # Frappe External Work
 
-**Persist intent, then enqueue.** Requests validate, save local state/pending status, and return without waiting for remote or long-running work unless synchronous behavior is explicitly required. Document safety-critical requirements for verified remote results; local-only database work does not activate this skill.
+Read `backend-async-work.md` for the shared contract.
 
 Read `frappe-python.md`; external-client endpoints also need `frappe-api-contracts.md`, mounted refreshes `frappe-realtime-updates.md`.
 

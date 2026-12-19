@@ -5,7 +5,7 @@ description: Use when Frappe-backed listings must refresh after server-side crea
 
 # Frappe Listing Realtime
 
-Read `frontend-listing-screens.md`, then the Flutter/Next.js/Desk listing adapter. Backend changes also read `frappe-realtime-updates.md`.
+Read `frontend-listing-screens.md`, including the matching implementation reference. Backend changes also read `frappe-realtime-updates.md`.
 
 **Events invalidate; repositories load.** Prefer standard `list_update` in the DocType room via `doctype_subscribe`/`doctype_unsubscribe`; `doc_update` is for one open detail. Custom events require genuinely domain-specific payloads. Refetch through normal data paths to preserve permissions/filters/metadata.
 
@@ -19,7 +19,7 @@ Custom generators/workers/schedulers additionally commit then defensively emit l
 
 Use one shared authenticated site-namespace adapter, not socket setup in widgets. Parse map or one-item-array payloads; ignore empty DocType/name. Subscribe only with target access and clean up route subscriptions/timers/listeners. Debounce bursts 300–750ms, reload the current query while preserving filters/search/sort/page/size/selection and visible rows. Patch rows only with reliable membership/sort checks; refresh failures keep data.
 
-Masar web prefers token headers and Dio `withCredentials: false`, socket `/socket.io`; browser header-auth transport restrictions follow `flutter-networking.md`. Local URL: `http://masar.localhost:9000/masar.localhost`; production socket: `https://masaradmin.conceptiqs.com/masarbackend.conceptiqs.com`; APIs stay backend-hosted. Cookie fallback needs credentials, polling-only/upgrade false if WebSocket omits cookies.
+Masar web prefers token headers and Dio `withCredentials: false`, socket `/socket.io`; browser header-auth transport restrictions follow `frontend-api-client.md`. Local URL: `http://masar.localhost:9000/masar.localhost`; production socket: `https://masaradmin.conceptiqs.com/masarbackend.conceptiqs.com`; APIs stay backend-hosted. Cookie fallback needs credentials, polling-only/upgrade false if WebSocket omits cookies.
 
 Local origins need CORS and credentialed POST referrer/CSRF trust. Node auth must target Frappe: Bench `common_site_config.json` developer_mode makes local routing use webserver port 8000 rather than Flutter 8001. Do not patch Frappe middleware merely for stock header authentication.
 
