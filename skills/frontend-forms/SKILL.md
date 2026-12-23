@@ -20,7 +20,7 @@ Exclude copy-only changes, one-click confirmations, stateless search boxes, and 
 
 Group related fields; keep submission within easy reach. Complex mobile forms use fullscreen flows or sheets with sticky headers and bottom actions. Wide desktop/tablet forms use readable 2–3 column layouts where space permits. Reuse product-standard dialogs.
 
-**Match the surrounding UI.** Reuse shared buttons, variants, and tokens; extend them instead of adding local overrides. Match adjacent controls' height, typography, spacing, borders, radii, and icons. Prefer compact secondary actions with neutral borders where consistent; preserve primary/destructive hierarchy and colors.
+**Match the surrounding UI.** Apply [Styled controls](../frontend-design-consistency/SKILL.md#styled-controls) to every field and its trigger, including file uploads and date pickers. Reuse shared buttons, variants, and tokens; extend them instead of adding local overrides. Match adjacent controls' height, typography, spacing, borders, radii, and icons. Prefer compact secondary actions with neutral borders where consistent; preserve primary/destructive hierarchy and colors.
 
 Desktop admin starting points: 32px form buttons, 28px row actions, 12px text, 14px icons, tight horizontal padding. Existing density and readable labels take precedence. Preserve focus, accessible names, disabled/pending states, and larger touch targets.
 
@@ -30,7 +30,7 @@ Limit visual changes to requested controls. Broader restyling, layout, field, or
 
 **Titles for people, IDs for payloads.** Show readable linked-record titles in results and selected fields. Preserve selected titles and resolve saved/prefilled ones; retain canonical IDs in draft/submission values. IDs may disambiguate duplicate titles. Use a safe fallback only when no permitted title exists.
 
-Use native searchable selectors/pickers/dialogs for remote, dynamic, searchable, or >5-item lists, not simple dropdowns or custom inline substitutes. For searchable/link dialogs, read [selector behavior](references/selectors.md).
+Use the product’s styled searchable selectors, pickers or dialogs for remote, dynamic, searchable, or >5-item lists. Preserve platform selection and accessibility behavior. For searchable/link dialogs, read [selector behavior](references/selectors.md).
 
 ## Validation and input
 

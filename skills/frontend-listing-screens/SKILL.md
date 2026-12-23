@@ -15,6 +15,8 @@ Fetch only row/card fields; details load on demand. Backend/API handles search/f
 
 Listings need pagination/equivalent, search, multiple filters where supported, refresh/retry, initial/incremental loading, empty/no-results/error states, and primary View where details exist. Delete requires permission/lifecycle support; other row actions require task scope.
 
+Apply [Styled controls](../frontend-design-consistency/SKILL.md#styled-controls) to table headings, filter menus and row actions. Verify the trigger, indicator and open options inside the actual table.
+
 ## Desktop admin
 
 Dense table fills shell. Left search/filters; right Refresh/Add (primary when allowed); full-height hit areas across toolbar controls. Header stays visible during vertical rows; horizontal overflow stays inside table only. Reuse shared headers/pagination/states; prefer near-white alternating shading/hover/selection/alignment, not row dividers unless requested.

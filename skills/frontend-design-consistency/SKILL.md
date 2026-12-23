@@ -27,6 +27,14 @@ Use shared components/tokens, extending without unrelated consumer changes. Matc
 
 Layout changes add `frontend-device-layout.md`; data-state presentation adds `frontend-ui-states.md`; theme changes add `frontend-theming.md` and shared widgets add `frontend-components.md`.
 
+## Styled controls
+
+Use the product’s styled components for every visible control, including table-header filters, search, text fields, selects, checkboxes, radios, switches, date/time pickers and file uploads. Apply this inside dialogs, toolbars and repeated rows too. Browser-default borders, button faces, arrows, file chooser labels and picker triggers must not show through. Prefer the shared component's own styles so it works outside its original container.
+
+Keep semantic HTML, labels, keyboard operation, focus indicators, autofill and accessible file selection. Style the in-app trigger and any app-rendered popup; leave system-owned dialogs to the platform.
+
 ## Verification
+
+- Inspect the rendered control in its actual parent, closed and open, including focus, selected, disabled and error states where applicable. Compare with the reference at desktop and narrow widths. Check computed appearance and screenshots for browser defaults or missing styles after reuse.
 
 Compare equivalent before/after states/viewports against the original integration screen and maintained references. Separate real-data differences from layout changes; label mocks. Review replaced markup/CSS/screens, changed steps/capabilities, and unnecessary components; every material departure needs approval. Report local intentional improvements/backend gaps. Check duplicate one-off styling, affected actions/keyboard, relevant phone/tablet/desktop widths and long content, then platform analysis/tests. State runtime/visual limits.

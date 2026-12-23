@@ -23,7 +23,7 @@ For mobile PWAs in a browser or standalone, apply the touch policy when the prim
 
 For browser styling, see the [scoped mobile PWA example](references/pwa-touch.md).
 
-- Restrict pinch and double-tap zoom where supported. Preserve both scrolling axes and test nested scrollers. Scope custom gesture handling to its control.
+- Restrict pinch and double-tap zoom where supported. Cover the gesture targets, nested scrollers and overlay roots. A root-only rule can miss inner surfaces. Preserve both scrolling axes, rapid button taps and native text editing.
 - Keep editable text at least 16 CSS pixels to reduce iOS focus zoom. Preserve larger type and check computed styles after component overrides.
 - This can limit magnification for low-vision users. Keep browser zoom, OS accessibility overrides and larger text settings available. Use normal viewport metadata; avoid scale caps and document-wide gesture cancellation.
 
@@ -41,4 +41,4 @@ For Next.js CSS, shell or PWA layout, read the [implementation notes](references
 
 Check zero/nonzero insets, portrait/landscape, browser/standalone, flow and overlay clearance exactly once, unchanged shell/background bounds, reachable top/bottom/side actions, and no clipping/document overflow. Injected insets support regression checks but do not replace real-device verification.
 
-For mobile PWAs, check 800 and 801px with a fine pointer and a wider coarse-pointer tablet. Test pinch, double-tap, horizontal and vertical scrolling, keyboard focus in fields and dropdown searches, and 200% desktop browser zoom. Report browser overrides and any gestures unverified on real devices.
+For mobile PWAs, check 800 and 801px with a fine pointer and a wider coarse-pointer tablet. Check viewport scale before and after pinch and double-tap over content and open sheets. Verify repeated keypad taps, horizontal and vertical scrolling, keyboard focus in fields and dropdown searches, and 200% desktop browser zoom. Confirm the installed PWA has the updated assets. Report browser overrides and any gestures unverified on real devices.

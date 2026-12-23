@@ -4,6 +4,8 @@ Reference map for all apps, sites, and their connections in this bench.
 
 | Site | Purpose |
 |------|---------|
+| `sites/pos.localhost` | Local ERPNext test site and guest Core POS demo, embedded on Bench at `http://pos.localhost:8000/core-pos`. |
+| Core POS public development site | `https://corepos.coreaxissolutions.in` → `pos.localhost` via the shared development tunnel. The whole site is public with normal Frappe permissions. Guest PWA: `/core-pos`. |
 | `sites/mcal.localhost` | Exam management system |
 | `sites/lms.localhost` | COREAXIS LMS shared backend |
 | `sites/coreaxis.localhost` | CoreAxis ERP and public website inquiry backend |

@@ -23,7 +23,9 @@ description: Use when designing frontend destructive actions, confirmations, mod
 
 - Close only the active overlay. Return the result to its owner and check that it remains active before acting. Block pointer input to embedded surfaces behind the overlay.
 - Desktop `Escape` dismisses only the topmost active modal, dialog, sheet, or overlay.
-- On open, focus its wrapper or first control; on close, restore trigger/underlying-dialog focus.
+- On open or content replacement, move focus inside the overlay. Prefer a named, non-editable title outside the Tab sequence. On the web, use a labelled dialog and a heading with `tabindex="-1"` and `autofocus`. Explicitly focus the heading when replacing an open sheet.
+- Touch opening should not highlight Close, preselect a destructive action or summon the soft keyboard. Give a field initial focus only when immediate typing is intended. Keep visible focus on interactive controls during keyboard navigation. Limit any outline suppression to the static initial focus target.
+- On dismissal, restore focus to the trigger or underlying dialog when still present.
 - With unsaved form changes, `Escape` opens a discard confirmation instead. `Escape` can cancel that confirmation.
 
 ## Refresh And Invalidation
@@ -34,4 +36,4 @@ For Flutter dialogs and embedded views, read the [implementation notes](referenc
 
 ## Verification
 
-Check nested dismissal, focus restoration, unsaved edits, canceled actions, failed requests and input isolation over embedded content.
+Open by touch and keyboard. Check the initial focus target, soft keyboard behavior, visible Tab and Shift+Tab focus, Escape and focus restoration. Check nested dismissal, unsaved edits, canceled actions, failed requests and input isolation over embedded content.
