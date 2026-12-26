@@ -6,6 +6,8 @@ usage() {
 Usage: install-opencode-web.sh --public-host HOST [options]
 
   --public-host HOST  Required DNS name only, without https://, port or path.
+  --direct            Use existing nginx and Certbot (nginx plugin) for HTTPS.
+                      Requires DNS pointing here and public ports 80 and 443.
   --user USER         Service account (default: invoking user)
   --group GROUP       Service group (default: account's primary group)
   --home PATH         Home directory (default: account's registered home)
@@ -14,7 +16,7 @@ Usage: install-opencode-web.sh --public-host HOST [options]
   --port PORT         Loopback port (default: 4096)
   --dry-run           Print the service without installing or prompting
 
-Configure the Cloudflare public hostname to route to http://127.0.0.1:PORT.
+Without --direct, configure Cloudflare Tunnel to route to http://127.0.0.1:PORT.
 This installer uses OpenCode v1 server authentication.
 USAGE
 }
@@ -29,10 +31,12 @@ OPENCODE_WORK_DIR=
 OPENCODE_BIN=
 OPENCODE_PORT=4096
 dry_run=0
+direct=0
 while (($#)); do
   case "$1" in
     -h|--help) usage; exit 0 ;;
     --dry-run) dry_run=1; shift; continue ;;
+    --direct) direct=1; shift; continue ;;
     --public-host|--user|--group|--home|--work-dir|--bin|--port)
       [[ -n "${2:-}" && "$2" != --* ]] || fail "Missing value for $1" ;;
     *) fail "Unknown option: $1 (see --help)" ;;
@@ -53,7 +57,9 @@ done
 label='[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?'
 [[ ${#public_host} -le 253 && "$public_host" =~ ^($label\.)+[a-zA-Z]{2,63}$ ]] ||
   fail 'Provide a DNS hostname only, without scheme, port or path.'
-PUBLIC_URL="https://${public_host,,}"
+public_host=${public_host,,}
+PUBLIC_URL="https://$public_host"
+nginx_file="/etc/nginx/conf.d/opencode-web.conf"
 [[ "$OPENCODE_PORT" =~ ^[1-9][0-9]{0,4}$ && "$OPENCODE_PORT" -le 65535 ]] ||
   fail 'Port must be between 1 and 65535.'
 account='^[a-zA-Z_][a-zA-Z0-9_.-]*$'
@@ -98,8 +104,38 @@ WantedBy=multi-user.target
 UNIT
 }
 
+render_nginx() {
+  cat <<NGINX
+server {
+    listen 80;
+    server_name $public_host;
+    return 301 $PUBLIC_URL\$request_uri;
+}
+server {
+    listen 443 ssl;
+    server_name $public_host;
+    ssl_certificate /etc/letsencrypt/live/$public_host/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/$public_host/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    location / {
+        proxy_pass http://127.0.0.1:$OPENCODE_PORT;
+        proxy_http_version 1.1;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For \$remote_addr;
+        proxy_set_header Upgrade \$http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_buffering off;
+        proxy_read_timeout 3600s;
+    }
+}
+NGINX
+}
+
 if ((dry_run)); then
   render_service
+  if ((direct)); then render_nginx; fi
   exit 0
 fi
 
@@ -114,19 +150,35 @@ if [[ ! -x "$OPENCODE_BIN" ]]; then
 fi
 
 [[ -d "$OPENCODE_HOME" && -d "$OPENCODE_WORK_DIR" ]] || fail 'Home and working directory must exist.'
-if systemctl list-unit-files cloudflared.service --no-legend 2>/dev/null | grep -q '^cloudflared.service'; then
+if ((!direct)) && systemctl list-unit-files cloudflared.service --no-legend 2>/dev/null | grep -q '^cloudflared.service'; then
   fail 'A cloudflared service already exists; refusing to overwrite it.'
 fi
 printf 'This installer requires sudo to install and enable boot services.\n'
 sudo -v
+if ((direct)); then
+  sudo systemctl is-active --quiet nginx || fail 'Start nginx first.'
+  sudo certbot plugins | grep -F '* nginx' >/dev/null || fail 'Install Certbot with the nginx plugin.'
+  [[ ! -L "$nginx_file" && ! -e "$nginx_file" ]] || fail "Review existing $nginx_file before installing."
+  config="$(sudo nginx -T)"
+  if awk -v host="$public_host" '
+    BEGIN { RS=";" }
+    sub(/^.*server_name[[:space:]]+/, "") {
+      for (i=1; i<=NF; i++) if (tolower($i)==host) found=1
+    }
+    END { exit !found }
+  ' <<<"$config"; then
+    fail "An nginx server already uses $public_host."
+  fi
+  unset config
+fi
 version="$(sudo -u "$OPENCODE_USER" -g "$OPENCODE_GROUP" -H "$OPENCODE_BIN" --version)"
 [[ "$version" == 1.* ]] || fail 'This installer requires OpenCode v1 server authentication.'
 
 while true; do
   read -r -p 'Choose the OpenCode web username: ' opencode_username
 
-  if [[ -z "$opencode_username" ]]; then
-    printf 'The username cannot be empty.\n' >&2
+  if [[ -z "$opencode_username" || "$opencode_username" == *:* ]]; then
+    printf 'Enter a nonempty username without a colon.\n' >&2
   else
     break
   fi
@@ -148,11 +200,10 @@ while true; do
 done
 unset opencode_password_confirm
 
-read -r -s -p 'Paste the Cloudflare Tunnel token: ' tunnel_token
-printf '\n'
-if [[ -z "$tunnel_token" ]]; then
-  printf 'The tunnel token cannot be empty.\n' >&2
-  exit 1
+if ((!direct)); then
+  read -r -s -p 'Paste the Cloudflare Tunnel token: ' tunnel_token
+  printf '\n'
+  [[ -n "$tunnel_token" ]] || fail 'The tunnel token cannot be empty.'
 fi
 
 tmp_dir="$(mktemp -d)"
@@ -167,14 +218,16 @@ unset username_b64 password_b64
 
 render_service >"$tmp_dir/opencode-web.service"
 
-printf 'Installing cloudflared from Cloudflare\047s official repository...\n'
-sudo install -d -m 0755 /usr/share/keyrings
-curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg -o "$tmp_dir/cloudflare-main.gpg"
-sudo install -m 0644 "$tmp_dir/cloudflare-main.gpg" /usr/share/keyrings/cloudflare-main.gpg
-printf '%s\n' 'deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main' >"$tmp_dir/cloudflared.list"
-sudo install -m 0644 "$tmp_dir/cloudflared.list" /etc/apt/sources.list.d/cloudflared.list
-sudo apt-get update
-sudo apt-get install -y cloudflared
+if ((!direct)); then
+  printf 'Installing cloudflared from Cloudflare\047s official repository...\n'
+  sudo install -d -m 0755 /usr/share/keyrings
+  curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg -o "$tmp_dir/cloudflare-main.gpg"
+  sudo install -m 0644 "$tmp_dir/cloudflare-main.gpg" /usr/share/keyrings/cloudflare-main.gpg
+  printf '%s\n' 'deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main' >"$tmp_dir/cloudflared.list"
+  sudo install -m 0644 "$tmp_dir/cloudflared.list" /etc/apt/sources.list.d/cloudflared.list
+  sudo apt-get update
+  sudo apt-get install -y cloudflared
+fi
 
 printf 'Installing the OpenCode boot service...\n'
 sudo install -o root -g root -m 0600 "$tmp_dir/opencode-web.env" "$ENV_FILE"
@@ -183,7 +236,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable opencode-web.service
 sudo systemctl restart opencode-web.service
 
-printf 'Verifying OpenCode authentication before installing the tunnel...\n'
+printf 'Verifying OpenCode authentication before enabling external access...\n'
 sudo systemctl is-enabled --quiet opencode-web.service
 sudo systemctl is-active --quiet opencode-web.service
 
@@ -194,11 +247,25 @@ if [[ "$http_status" != "401" ]]; then
   exit 1
 fi
 
-printf 'Installing the Cloudflare Tunnel boot service...\n'
-sudo cloudflared service install "$tunnel_token"
-unset tunnel_token
-sudo systemctl is-enabled --quiet cloudflared.service
-sudo systemctl is-active --quiet cloudflared.service
+if ((direct)); then
+  sudo certbot certonly --nginx --keep-until-expiring --cert-name "$public_host" \
+    -d "$public_host" --deploy-hook 'systemctl reload nginx'
+  render_nginx >"$tmp_dir/opencode-web.conf"
+  sudo install -o root -g root -m 0644 "$tmp_dir/opencode-web.conf" "$nginx_file"
+  if ! sudo nginx -t || ! sudo systemctl reload nginx ||
+     ! status="$(curl -sS --max-time 10 --noproxy '*' --resolve "$public_host:443:127.0.0.1" \
+       -o /dev/null -w '%{http_code}' "$PUBLIC_URL/api/info")" || [[ "$status" != 401 ]]; then
+    sudo rm -f "$nginx_file"
+    sudo nginx -t && sudo systemctl reload nginx
+    fail 'HTTPS authentication check or nginx activation failed. Removed the new route.'
+  fi
+else
+  printf 'Installing the Cloudflare Tunnel boot service...\n'
+  sudo cloudflared service install "$tunnel_token"
+  unset tunnel_token
+  sudo systemctl is-enabled --quiet cloudflared.service
+  sudo systemctl is-active --quiet cloudflared.service
+fi
 
 printf '\nOpenCode is running at %s\n' "$PUBLIC_URL"
 printf 'Username: %s\n' "$opencode_username"

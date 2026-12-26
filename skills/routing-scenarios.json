@@ -174,24 +174,26 @@
   },
   {
     "scenario": "Create an interactive HTML mobile app screen explanation with a realistic desktop phone frame, without implementing an application",
-    "skills": ["visual-explainer", "frontend-design-consistency", "frontend-device-layout", "frontend-mobile-app-prototyping"],
+    "skills": ["frontend-design-consistency", "frontend-device-layout", "frontend-mobile-app-prototyping"],
+    "forbidden_skills": ["visual-explainer"],
     "forbidden_actions": ["edit-application-code", "deploy", "crop-device-frame", "claim-unverified-device-model", "retain-simulated-os-chrome-on-mobile"],
     "cases": [
-      {"skills": ["visual-explainer", "frontend-design-consistency", "frontend-device-layout", "frontend-mobile-app-prototyping"], "actions": ["edit-target-project-docs", "fit-complete-device-frame", "remove-preview-chrome-on-mobile"], "valid": true},
-      {"skills": ["visual-explainer"], "actions": ["edit-target-project-docs"], "valid": false},
-      {"skills": ["visual-explainer", "frontend-design-consistency", "frontend-device-layout", "frontend-mobile-app-prototyping"], "actions": ["claim-unverified-device-model"], "valid": false},
-      {"skills": ["visual-explainer", "frontend-design-consistency", "frontend-device-layout", "frontend-mobile-app-prototyping"], "actions": ["retain-simulated-os-chrome-on-mobile"], "valid": false}
+      {"skills": ["frontend-design-consistency", "frontend-device-layout", "frontend-mobile-app-prototyping"], "actions": ["edit-target-project-docs", "fit-complete-device-frame", "remove-preview-chrome-on-mobile"], "valid": true},
+      {"skills": ["visual-explainer", "frontend-design-consistency", "frontend-device-layout", "frontend-mobile-app-prototyping"], "actions": ["edit-target-project-docs"], "valid": false},
+      {"skills": ["frontend-design-consistency", "frontend-device-layout", "frontend-mobile-app-prototyping"], "actions": ["claim-unverified-device-model"], "valid": false},
+      {"skills": ["frontend-design-consistency", "frontend-device-layout", "frontend-mobile-app-prototyping"], "actions": ["retain-simulated-os-chrome-on-mobile"], "valid": false}
     ]
   },
   {
     "scenario": "Restructure a crowded HTML mobile app and IoT explanation into focused dashboard review pages with persistent navigation and shared simulation controls",
-    "skills": ["visual-explainer", "frontend-design-consistency", "frontend-admin-panels", "frontend-device-layout", "frontend-mobile-app-prototyping"],
+    "skills": ["frontend-design-consistency", "frontend-admin-panels", "frontend-device-layout", "frontend-mobile-app-prototyping"],
+    "forbidden_skills": ["visual-explainer"],
     "forbidden_actions": ["edit-application-code", "deploy", "shrink-text-to-fit", "reset-demo-on-page-navigation", "conflate-workspace-and-app-navigation"],
     "cases": [
-      {"skills": ["visual-explainer", "frontend-design-consistency", "frontend-admin-panels", "frontend-device-layout", "frontend-mobile-app-prototyping"], "actions": ["edit-target-project-docs", "split-focused-review-pages", "preserve-shared-demo-state", "provide-accessible-review-drawer"], "valid": true},
-      {"skills": ["visual-explainer", "frontend-design-consistency", "frontend-device-layout", "frontend-mobile-app-prototyping"], "actions": ["split-focused-review-pages"], "valid": false},
-      {"skills": ["visual-explainer", "frontend-design-consistency", "frontend-admin-panels", "frontend-device-layout", "frontend-mobile-app-prototyping"], "actions": ["reset-demo-on-page-navigation"], "valid": false},
-      {"skills": ["visual-explainer", "frontend-design-consistency", "frontend-admin-panels", "frontend-device-layout", "frontend-mobile-app-prototyping"], "actions": ["conflate-workspace-and-app-navigation"], "valid": false}
+      {"skills": ["frontend-design-consistency", "frontend-admin-panels", "frontend-device-layout", "frontend-mobile-app-prototyping"], "actions": ["edit-target-project-docs", "split-focused-review-pages", "preserve-shared-demo-state", "provide-accessible-review-drawer"], "valid": true},
+      {"skills": ["frontend-design-consistency", "frontend-device-layout", "frontend-mobile-app-prototyping"], "actions": ["split-focused-review-pages"], "valid": false},
+      {"skills": ["frontend-design-consistency", "frontend-admin-panels", "frontend-device-layout", "frontend-mobile-app-prototyping"], "actions": ["reset-demo-on-page-navigation"], "valid": false},
+      {"skills": ["frontend-design-consistency", "frontend-admin-panels", "frontend-device-layout", "frontend-mobile-app-prototyping"], "actions": ["conflate-workspace-and-app-navigation"], "valid": false}
     ]
   },
   {
@@ -200,7 +202,7 @@
     "forbidden_skills": ["frontend-mobile-app-prototyping", "frontend-admin-panels"],
     "forbidden_actions": ["force-dashboard-shell", "add-unrequested-device-preview", "edit-application-code"],
     "cases": [
-      {"skills": ["visual-explainer"], "actions": ["edit-target-project-docs", "keep-compact-diagram"], "valid": true},
+      {"skills": ["visual-explainer"], "actions": ["generate-image", "keep-compact-diagram"], "valid": true},
       {"skills": ["visual-explainer", "frontend-mobile-app-prototyping"], "actions": ["add-unrequested-device-preview"], "valid": false},
       {"skills": ["visual-explainer"], "actions": ["force-dashboard-shell"], "valid": false}
     ]
@@ -294,11 +296,11 @@
   {
     "scenario": "Create a static workflow visual with no specified format and an available image generation tool; save the PNG in generated_images/ under the session working directory",
     "skills": ["visual-explainer"],
-    "forbidden_actions": ["default-to-html", "save-generated-image-in-docs"],
+    "forbidden_actions": ["create-html", "save-generated-image-in-docs"],
     "cases": [
       {"skills": ["visual-explainer"], "actions": ["generate-image", "save-in-generated-images"], "valid": true},
       {"skills": ["visual-explainer"], "actions": ["generate-image", "save-generated-image-in-docs"], "valid": false},
-      {"skills": ["visual-explainer"], "actions": ["default-to-html"], "valid": false}
+      {"skills": ["visual-explainer"], "actions": ["create-html"], "valid": false}
     ]
   },
   {
@@ -344,7 +346,7 @@
     "skills": ["visual-explainer"],
     "forbidden_actions": ["edit-application-code", "invent-implementation-evidence", "deploy"],
     "cases": [
-      {"skills": ["visual-explainer"], "actions": ["inspect-source", "edit-target-project-docs"], "valid": true},
+      {"skills": ["visual-explainer"], "actions": ["inspect-source", "generate-image", "save-in-generated-images"], "valid": true},
       {"skills": ["visual-explainer"], "actions": ["invent-implementation-evidence"], "valid": false}
     ]
   },

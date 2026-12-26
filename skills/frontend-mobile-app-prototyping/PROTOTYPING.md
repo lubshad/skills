@@ -59,7 +59,7 @@ Choose the review shell to fit the explanation, not to force all content into on
 
 ### Dashboard review variant
 
-- Read `frontend-admin-panels.md` for admin-shell behavior; `visual-explainer.md` owns documentation presentation and evidence labels when this is an HTML explanation.
+- Read `frontend-admin-panels.md` for admin-shell behavior. Label simulated behavior and assumptions in the prototype.
 - Use a persistent desktop sidebar, compact title/status top bar, and bounded main workspace. Put the mobile frame and any synchronized companion visual on the Controls/preview page; move history, device details, architecture, or safety into separate pages only when relevant.
 - Give workspace pages direct links and an active indicator. Keep a small set of shared scenario, recovery, and reset controls reachable in the sidebar utility area. Keep long sidebar content independently scrollable.
 - Preserve service/demo state, pending actions, and app screen selection across workspace navigation. The review dashboard is not part of the mobile product: workspace links and in-app navigation are separate layers.

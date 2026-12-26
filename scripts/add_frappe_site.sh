@@ -506,10 +506,13 @@ if [[ "$SETUP_SSL" -eq 1 ]]; then
   fi
   run_root systemctl reload nginx
 
-  [[ -f "/etc/letsencrypt/live/$SITE/fullchain.pem" && -f "/etc/letsencrypt/live/$SITE/privkey.pem" ]] || {
-    printf 'Certificate files were not created for %s.\n' "$SITE" >&2
-    exit 1
-  }
+  # Certbot's live and archive directories may only be traversable by root.
+  for cert_file in fullchain.pem privkey.pem; do
+    if ! run_root test -f "/etc/letsencrypt/live/$SITE/$cert_file"; then
+      printf 'Could not verify /etc/letsencrypt/live/%s/%s.\n' "$SITE" "$cert_file" >&2
+      exit 1
+    fi
+  done
   verify_site_ping HTTPS --resolve "$SITE:443:127.0.0.1" \
     "https://$SITE/api/method/frappe.ping"
 fi

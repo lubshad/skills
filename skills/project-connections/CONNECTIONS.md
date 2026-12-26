@@ -4,6 +4,7 @@ Reference map for all apps, sites, and their connections in this bench.
 
 | Site | Purpose |
 |------|---------|
+| `sites/test.localhost` | Flutter POS demo (`apps/frappe_flutter`), embedded on Bench at `http://test.localhost:8000/pos`. |
 | `sites/pos.localhost` | Local ERPNext test site and guest Core POS demo, embedded on Bench at `http://pos.localhost:8000/core-pos`. |
 | Core POS public development site | `https://corepos.coreaxissolutions.in` → `pos.localhost` via the shared development tunnel. The whole site is public with normal Frappe permissions. Guest PWA: `/core-pos`. |
 | `sites/mcal.localhost` | Exam management system |

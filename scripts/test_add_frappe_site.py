@@ -13,6 +13,30 @@ SCRIPT = Path(__file__).with_name("add_frappe_site.sh")
 PONG = (200, {"Content-Type": "application/json"}, b'{"message":"pong"}')
 
 
+class CertificateCheckTest(unittest.TestCase):
+    def test_root_only_files_and_missing_files(self):
+        script = SCRIPT.read_text()
+        start = script.rindex("  run_root systemctl reload nginx\n")
+        check = script[start:script.index("  verify_site_ping HTTPS", start)]
+        for missing in ("", "fullchain.pem", "privkey.pem"):
+            with self.subTest(missing=missing):
+                result = subprocess.run(
+                    ["bash", "-euo", "pipefail", "-c", r'''
+SITE=cert.example.test
+missing=$1
+run_root() {
+  if [[ "$*" == "systemctl reload nginx" ]]; then return 0; fi
+  [[ "$1" == test && "$2" == -f && "$3" == /etc/letsencrypt/live/$SITE/* &&
+     "${3##*/}" != "$missing" ]]
+}
+''' + check, "bash", missing],
+                    capture_output=True, text=True, timeout=5,
+                )
+                self.assertEqual(result.returncode, 1 if missing else 0, result.stderr)
+                if missing:
+                    self.assertIn(missing, result.stderr)
+
+
 class SitePingTest(unittest.TestCase):
     def run_ping(self, *responses, proxy=None):
         script = SCRIPT.read_text()
