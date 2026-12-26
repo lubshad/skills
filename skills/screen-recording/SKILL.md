@@ -11,11 +11,11 @@ This skill covers requested recordings, not screenshots, performance traces, vid
 ## Workflow
 
 1. **Target.** Identify the app and requested journey. Resolve the current working directory once; use `<current-directory>/recordings/` even if later commands run elsewhere. Read `project-connections.md` when locating a connected app, URL, or device environment.
-2. **Tool readiness.** Select the branch below for each surface the journey touches. Verify that the interaction tools are available and connected and that the recorder covers every requested surface. If conversion is needed, check for ffmpeg with the `libvpx-vp9` encoder before capture.
+2. **Tool readiness.** Select the branch below for each surface the journey touches. Verify that the interaction tools are available and connected and that the recorder covers every requested surface. Check for `ffmpeg` with the `libx264` encoder before capture.
 3. **Capture.** Create the output directory if needed and apply the [Git ignore rule](#git-ignore). Use a unique descriptive filename with a timestamp and the actual video extension. Start before the first requested interaction. Keep recording through sign-in and approval prompts. Stop and finalize after the last interaction or, if possible, when the journey fails.
 4. **Save.** Transfer or decode the completed video into the output directory when the tool returns remote bytes, base64, or a tool-local artifact. Preserve existing recordings. The destination is project-relative `recordings/`, not the filesystem directory `/recordings/`.
-5. **Encode.** Deliver every recording as VP9 video in a `.webm` container. If the capture uses a different codec or container, convert it with `ffmpeg -n -i "$capture" -c:v libvpx-vp9 -crf 27 -b:v 0 -pix_fmt yuv420p -c:a libopus "$output"`. Use a separate output path and preserve the source. If conversion is blocked, keep the source and report the blocker.
-6. **Verify and deliver.** Use a media probe or decoder to confirm the saved WebM has a readable VP9 stream with positive duration. Select the report format below. Return the artifact paths and state whether the requested journey completed. If verification is unavailable or fails, report that limit instead of claiming success.
+5. **Encode.** Deliver every recording as a compact H.264 `.mp4`. Encode the saved capture to a separate `.mp4` path with `ffmpeg -n -i "$capture" -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -c:v libx264 -preset slow -crf 28 -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 96k "$output"`, preserving the source. If encoding is blocked, keep the source and report the blocker.
+6. **Verify and deliver.** Use a media probe or decoder to confirm the saved MP4 has a readable H.264 stream with positive duration. Select the report format below. Return the artifact paths and state whether the requested journey completed. If verification is unavailable or fails, report that limit instead of claiming success.
 
 ## Git ignore
 
@@ -52,7 +52,7 @@ If `git rev-parse --show-toplevel` run from the resolved working directory retur
 - Use the browser-extension MCP (`browse`) for in-tab interactions, including mobile-sized pages, PWAs, and Flutter Web. Its server instructions own browser interaction; the `browser` companion covers the separate in-app browser and is not required for this branch. If the journey leaves the tab, follow **Desktop and OS surfaces** for those steps and for capture that spans the handoff.
 - Discover `browse.status`, `browse.navigate`, `browse.snapshot`, `browse.recording`, and file-transfer tools before use. Check the connection with `status`; if disconnected, relay its `nextStep` to the user and wait. If the MCP or recording tool is unavailable, ask the user to enable it before continuing.
 - Open the target with `navigate` and retain the returned `tab` for every capture and interaction call. Use an existing user tab only when lent or explicitly requested. Follow inspect–act–verify with fresh snapshots around interactions.
-- Start `recording` with `action: "start"`, the target `tab`, and a unique `.mkv` capture path before the journey. The recorder writes this format directly; its `.webm` export uses VP8. Convert the capture in the Encode step. Set `maxDurationMs` to bound capture.
+- Start `recording` with `action: "start"`, the target `tab`, and a unique `.mkv` capture path before the journey; encode it in the Encode step. Set `maxDurationMs` to bound capture.
 - Stop with `recording` using `action: "stop"` and the same `tab`, including after a failed journey where possible. Inspect the returned `path`, `bytes`, `durationMs`, `frameCount`, and any `endedBecause` value for empty or truncated capture. A screenshot, trace, or `demonstrate` action log does not satisfy a video request.
 - Save directly to the resolved output directory only when it is inside the MCP's allowed file roots and on the same filesystem. Otherwise record in an allowed private folder, then transfer the completed file to the local output directory using supported file operations. A tool-host path alone is not evidence of a local save; report blocked transfer or verification explicitly.
 - Finalize and save the recording before closing tabs opened for this task. Leave lent user tabs open.
@@ -68,6 +68,6 @@ If `git rev-parse --show-toplevel` run from the resolved working directory retur
 
 - Required platform tool was available and connected before capture.
 - Capture was stopped and finalized; the saved video is under the resolved `recordings/` directory without overwriting existing files.
-- The saved WebM was checked for a readable VP9 stream and positive duration, or the conversion or verification limit was stated.
+- The saved MP4 was checked for a readable H.264 stream and positive duration, or the encoding or verification limit was stated.
 - Delivery format follows Report delivery; HTML media links resolve, and layout/playback checks or their limits are reported when an HTML report is produced.
 - Final response gives the saved path and any incomplete journey or capture failure. A documentation-only change to this skill does not require a live recording.
