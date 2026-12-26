@@ -33,7 +33,14 @@ If `git rev-parse --show-toplevel` run from the resolved working directory retur
 ## Android and iOS apps
 
 - Use Appium for device interactions and screen recording on real devices, emulators, or simulators. Read the available `appium-skill` companion before using Appium.
-- For Appium mobile app recordings on Android emulators or iOS simulators only, select a device before starting the app session:
+- For Android emulators:
+  1. Check running emulators, active sessions and captures without disturbing them. Treat uncertain ownership as busy. Never interrupt another session’s recording. If no emulator is running, you may reserve and boot one existing compatible Android Virtual Device (AVD).
+  2. Before attaching or booting, atomically reserve the AVD with `mkdir "$HOME/.cache/android-emulators/<AVD-name>.lock"` on the emulator host after creating the parent directory. Skip existing locks. Store a unique task token inside and recheck availability under the lock. If busy, release your own claim and try the next candidate.
+  3. If all compatible running emulators are busy, ask once: **Start another emulator or wait for one to become free?**
+     - **Start another:** Reserve and boot a separate compatible AVD. Ask before creating a new AVD.
+     - **Wait:** Run one cancellable background job that checks running emulators and attempts reservation every **60 seconds** without prompting again. Stop polling on acquisition or cancellation. Once reserved, confirm the task is active and the token matches, then immediately resume recording setup on the reserved serial.
+  4. Hold the lock through capture finalization and session teardown. On completion, failure or cancellation, release only locks matching your token, including any acquired during cancellation.
+- For iOS simulators only, select a device before starting the app session:
   1. Check running devices and active sessions. Reuse a compatible idle device. If ownership is unclear, ask the user whether another session is using it.
   2. If all compatible running devices are busy, leave them untouched. Ask the user to choose: wait for one to become free or start another. If they choose to wait, confirm the device is free before attaching.
   3. Get explicit user approval before creating a virtual device or running an additional instance. If no device is running, you may boot one existing compatible device.
