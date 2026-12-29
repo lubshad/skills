@@ -36,7 +36,6 @@ Reference map for all apps, sites, and their connections in this bench.
 | DocScanner Ionic editor | `http://docscanner.localhost:5173` | Run `npm run dev -- --host 127.0.0.1 --port 5173 --strictPort` in `/home/lubshad/lufick/DocScanner/doc-scanner/ionic-editor/` |
 | DocScanner local QA reports | `http://docscanner.localhost:8877` | Run `python3 -m http.server 8877 --bind 127.0.0.1 --directory /home/lubshad/lufick/DocScanner/recordings` (local HTML reports and recording assets only) |
 | Masar web | `http://masar.localhost:3000` | `./run_masar_next.sh` |
-| Sync Dating concept 1 | `http://sync-dating.localhost:3001` | Run `npm run dev` in `next_apps/sync-dating/concept-1/` |
 | Sync Dating admin | `http://sync-dating.localhost:3006` | Run `npm run dev` in `next_apps/sync-dating/admin/` |
 | Sync public web | `http://sync-dating.localhost:3008` | Run `npm run dev` in `next_apps/sync-dating/web/` |
 | Ecommerce storefront | `http://ecommerce.localhost:3009` | Run `npm run dev` in `next_apps/ecommerce/` |
@@ -217,7 +216,7 @@ Both Flutter applications support an `API_BASE_URL` override. Read backend URLs 
 | Backend | `apps/sync_dating/` | Frappe app for Sync Dating customizations and APIs |
 | Calling backend | `apps/agora_integration/` | Reusable Agora user-to-user audio/video calling Frappe app; installed only on `sync-dating.localhost`; requires `flutter_utils`; `sync_dating` requires it and owns the HTTP wrappers |
 | Mobile app | `flutter_apps/syncapp/` | Android/iOS Flutter app (`com.sync.syncapp`) with a dedicated `features/calling/` Agora RTC module |
-| Web frontends | `next_apps/sync-dating/` | Next.js directory containing the public website, admin, and Concept 1 |
+| Web frontends | `next_apps/sync-dating/` | Next.js directory containing the public website and admin |
 | Admin frontend | `next_apps/sync-dating/admin/` | Separate admin UI at `http://sync-dating.localhost:3006` |
 | Public website | `next_apps/sync-dating/web/` | Next.js landing and support pages, shared Firebase Google login/account creation, and Razorpay recharge. Local URL: `http://sync-dating.localhost:3008` |
 | Public web repository | `https://github.com/lubshad/sync-web` | Private repository; local `origin` uses `git@github.com:lubshad/sync-web.git`, default branch `main` |
@@ -237,7 +236,6 @@ Both Flutter applications support an `API_BASE_URL` override. Read backend URLs 
 | Backend host (prod) | `https://backend.sync-app.in` | Production Frappe backend; public URL is `FRAPPE_PUBLIC_URL=https://backend.sync-app.in` in the GitHub `production` environment |
 | Backend SSH (prod) | `ssh.sync-app.in:22` | SSH user `frappe`; Bench `/home/frappe/frappe-bench`; Frappe site `backend.sync-app.in`. SSH access and Bench/site paths verified; this is the SSH endpoint, not the public API hostname. |
 | Backend deploy (prod) | `apps/sync_dating/.github/workflows/deploy-production.yml` | Deployed by the `production` branch and the `production` environment using `FRAPPE_*` settings; keep production credentials separate from development |
-| Concept 1 PWA | `next_apps/sync-dating/concept-1/` | Static installable prototype at `http://sync-dating.localhost:3001`; required URL for local runs, tests, and Playwright |
 
 ### Sync Production SSH Transport
 
@@ -304,7 +302,6 @@ that key. Old runtime folders are retained for separately authorized cleanup.
 
 - Run each Next.js development server with hostname `sync-dating.localhost`, not `localhost` or `127.0.0.1`, so future Frappe CORS, session cookies, and Socket.IO share the site hostname.
 - `sync-backend.coreaxissolutions.in` remains the development target. Production uses `https://backend.sync-app.in`. Keep `FRAPPE_DEV_*` on development and `FRAPPE_*` inside the `production` environment; never let a production workflow fall back to development. Production SSH details and the internal Frappe site name must come from the actual server configuration, not be inferred from the public URL.
-- Concept 1 is the only Sync concept in use; reserve port `3001` for it.
 - Reserve port `3006` for the separate Sync Dating admin UI.
 - Reserve port `3008` for the public Sync website. Its BFF calls the existing shared Firebase login and Sync account/finance APIs, keeping upstream credentials server-controlled.
 - The existing hosted admin URL `sync-admin.coreaxissolutions.in` remains development; its previous `production` deployment label was historical. Production uses `https://admin.sync-app.in` with backend `https://backend.sync-app.in`. Keep production credentials separate, with no fallback to development.
