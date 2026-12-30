@@ -1,5 +1,15 @@
 [
   {
+    "scenario": "Match typography and colors across two existing screens while preserving the layout, then compare fresh screenshots",
+    "skills": ["frontend-design-consistency", "frontend-theming", "iterative-ui-refinement"],
+    "forbidden_actions": ["replace-layout"],
+    "cases": [
+      {"skills": ["frontend-design-consistency", "frontend-theming", "iterative-ui-refinement"], "actions": ["compare-screenshots"], "valid": true},
+      {"skills": ["frontend-design-consistency", "frontend-theming"], "actions": ["compare-screenshots"], "valid": false},
+      {"skills": ["frontend-design-consistency", "frontend-theming", "iterative-ui-refinement"], "actions": ["replace-layout"], "valid": false}
+    ]
+  },
+  {
     "scenario": "Apply the Any Service touch and input-focus zoom policy to a production Next.js mobile PWA without a desktop preview",
     "skills": ["frontend-device-layout"],
     "references": ["frontend-device-layout/references/nextjs.md"],

@@ -63,6 +63,7 @@ Use short, direct English. For large checkouts, test environments, downloads or 
 | `frontend-theming.md` | Tokens, fonts, motion and feedback |
 | `frontend-ui-states.md` | Loading, empty, error and retry |
 | `frontend-video-player-controls.md` | Playback, idle and control visibility |
+| `iterative-ui-refinement.md` | Screenshot reviews, repeated visual fixes, responsive proportions or matching styles across screens |
 
 ### Specialized implementation
 
