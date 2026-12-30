@@ -19,6 +19,8 @@ Reference map for all apps, sites, and their connections in this bench.
 | `sites/xealth.localhost` | Xealth Frappe app site |
 | `sites/ecommerce.localhost` | ERPNext and Webshop backend for the Local-themed Next.js storefront |
 | `sites/anyservice.localhost` | Any Service Frappe target site |
+| `sites/books16.localhost` | Frappe Books version-16 test site on the shared Bench at `http://books16.localhost:8000/books/` |
+| `sites/footwear.localhost` | SoleStep Footwear retail walkthrough on the shared Bench at `http://footwear.localhost:8000/books/` |
 
 ## Local Frontend Networking Standard
 
