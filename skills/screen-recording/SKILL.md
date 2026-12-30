@@ -11,11 +11,25 @@ This skill covers requested recordings, not screenshots, performance traces, vid
 ## Workflow
 
 1. **Target.** Identify the app and requested journey. Resolve the current working directory once; use `<current-directory>/recordings/` even if later commands run elsewhere. Read `project-connections.md` when locating a connected app, URL, or device environment.
-2. **Tool readiness.** Select the branch below for each surface the journey touches. Verify that the interaction tools are available and connected and that the recorder covers every requested surface. Check for `ffmpeg` with the `libx264` encoder before capture.
+2. **Tool readiness.** Select the branch below for each surface the journey touches. Verify that the interaction tools are connected and the recorder covers every requested surface. Choose the [delivery format](#delivery-format) and check `ffmpeg -encoders` for the required encoders.
 3. **Capture.** Create the output directory if needed and apply the [Git ignore rule](#git-ignore). Use a unique descriptive filename with a timestamp and the actual video extension. Start before the first requested interaction. Keep recording through sign-in and approval prompts. Stop and finalize after the last interaction or, if possible, when the journey fails.
 4. **Save.** Transfer or decode the completed video into the output directory when the tool returns remote bytes, base64, or a tool-local artifact. Preserve existing recordings. The destination is project-relative `recordings/`, not the filesystem directory `/recordings/`.
-5. **Encode.** Deliver every recording as a compact H.264 `.mp4`. Encode the saved capture to a separate `.mp4` path with `ffmpeg -n -i "$capture" -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -c:v libx264 -preset slow -crf 28 -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 96k "$output"`, preserving the source. If encoding is blocked, keep the source and report the blocker.
-6. **Verify and deliver.** Use a media probe or decoder to confirm the saved MP4 has a readable H.264 stream with positive duration. Select the report format below. Return the artifact paths and state whether the requested journey completed. If verification is unavailable or fails, report that limit instead of claiming success.
+5. **Encode.** Preserve the raw capture as a working file. If encoding fails, keep the source and report the blocker.
+6. **Verify and deliver.** Apply [Verification](#verification) and link the finished recording using [Report delivery](#report-delivery).
+
+## Delivery format
+
+Encode and deliver exactly one video per requested recording. Honor an explicit format request; otherwise detect the system running the session (`uname -s` on Unix):
+
+- **Linux:** WebM (VP9/Opus) for OpenCode preview. Some Linux players lack H.264 support.
+- **macOS (`Darwin`), Windows, other or unknown systems:** MP4 (H.264/AAC).
+
+Set `capture` to the saved source and `base` to a unique output path without an extension under `recordings/`. Run only the command for the selected extension:
+
+```sh
+ffmpeg -n -i "$capture" -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1" -c:v libvpx-vp9 -row-mt 1 -crf 30 -b:v 0 -pix_fmt yuv420p -c:a libopus -b:a 96k "$base.webm"
+ffmpeg -n -i "$capture" -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1" -c:v libx264 -preset slow -crf 28 -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 96k "$base.mp4"
+```
 
 ## Git ignore
 
@@ -26,7 +40,7 @@ If `git rev-parse --show-toplevel` run from the resolved working directory retur
 - **Short delivery:** for a single recording with a brief outcome, return the video link and outcome in the response; a report file is optional.
 - **Large report:** when delivery covers multiple journeys or needs detailed steps, findings, or evidence sections, write a uniquely named HTML report in the resolved `recordings/` directory instead of a Markdown report. Honor an explicit user request for another format.
 - Organize the HTML with an outcome summary, section links, and one section per journey or finding. Include the observed result, relevant steps, capture limits, and the matching video; distinguish completed, failed, and unverified work.
-- Use native `<video controls preload="metadata">` players with relative media paths and direct video links. Keep videos as adjacent files rather than base64 inside the HTML. If playback is unsupported, state the limit and provide a download link.
+- Use a native `<video controls preload="metadata">` player with a relative `src` and a direct download link to the same adjacent file. If playback is unsupported, state the limit.
 - Keep report styling inline and independent of remote assets. Escape inserted text and attribute values. Use readable, responsive sections and descriptive headings; native controls must remain keyboard-accessible. Share the HTML together with its referenced videos so relative links continue to work.
 - Before delivery, confirm each media link resolves to the intended saved file. Check the HTML in an available browser for layout and playback, and state any check that could not be run. Return the HTML report link as the main deliverable and keep the final message brief.
 
@@ -68,6 +82,6 @@ If `git rev-parse --show-toplevel` run from the resolved working directory retur
 
 - Required platform tool was available and connected before capture.
 - Capture was stopped and finalized; the saved video is under the resolved `recordings/` directory without overwriting existing files.
-- The saved MP4 was checked for a readable H.264 stream and positive duration, or the encoding or verification limit was stated.
+- Each requested recording has one finished video. A probe or decoder confirmed the selected video codec and positive duration. Report failed or unavailable checks. Claim target-player compatibility only after testing playback there.
 - Delivery format follows Report delivery; HTML media links resolve, and layout/playback checks or their limits are reported when an HTML report is produced.
 - Final response gives the saved path and any incomplete journey or capture failure. A documentation-only change to this skill does not require a live recording.
