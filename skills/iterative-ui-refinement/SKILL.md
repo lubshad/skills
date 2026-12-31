@@ -14,9 +14,24 @@ For visual changes, start with `frontend-design-consistency.md`. Use `frontend-t
 ## Establish the baseline
 
 1. List the combinations to check: screen, state, size, and supported theme. Include the user's example and affected states such as filled, validation, loading, or expanded. Use safe test data.
-   - Web: for responsive pages, start with 320×640, 390×844, 768×1024, 1366×768, and 1920×1080 CSS pixels. Include short windows and widths just above and below affected breakpoints.
+   - **Web:** For responsive pages, run the responsive web checks below. Add short windows and widths just above and below affected breakpoints.
    - Android and iOS: use the project's device tooling. Include a compact phone and a larger supported device. Check system bars, enlarged text, and the open keyboard on forms. Include tablets or rotation where relevant.
 2. Capture the running UI before editing. Wait for fonts, assets, and layout to settle. Match data, theme, scroll position, and animation phase between comparisons. Keep originals separate from each pass. If capture is blocked, identify the missing evidence and continue independent checks.
+
+## Responsive web checks
+
+Use the project's browser tooling. Capture every row in light and dark mode where supported. Set the CSS viewport and device pixel ratio (DPR) separately. Verify the saved viewport image dimensions at device scale.
+
+| Display | CSS viewport | DPR | Screenshot pixels |
+|---|---|---|---|
+| iMac 4.5K | 2240×1260 | 2× | 4480×2520 |
+| Desktop | 1920×1080 | 1× | 1920×1080 |
+| Laptop | 1366×768 | 1× | 1366×768 |
+| Tablet | 768×1024 | 2× | 1536×2048 |
+| Mobile | 390×844 | 3× | 1170×2532 |
+| Small mobile | 320×640 | 2× | 640×1280 |
+
+Measure sidebar and main content widths in CSS pixels. Compare their proportions across sizes. Check for oversized navigation, excessive gutters, clipped labels, and unintended horizontal scrolling. Exercise expanded and collapsed sidebars and open and closed mobile drawers where available. Verify toggles remain reachable on both sides of each breakpoint.
 
 ## Inspect, fix, repeat
 
@@ -31,4 +46,4 @@ For visual changes, start with `frontend-design-consistency.md`. Use `frontend-t
 
 Rerun the full set of planned checks after the last edit. Exercise affected controls and return paths, run relevant tests, and check that input and focus survive transitions. Account for every planned case and report unresolved findings and blockers.
 
-Link fresh screenshots grouped by size and theme. Include scrolled views for controls below the fold. For requested video, follow `screen-recording.md`. Verify links, disclose capture-only adjustments, and distinguish observed results from untested cases.
+For responsive web changes, provide a side-by-side before-and-after comparison for each changed layout. Link fresh screenshots for every tested device, grouped by theme. Include scrolled views for controls below the fold. For requested video, follow `screen-recording.md`. Verify links, disclose capture-only adjustments, and distinguish observed results from untested cases.
