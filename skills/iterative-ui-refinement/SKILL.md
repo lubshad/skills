@@ -15,7 +15,7 @@ For visual changes, start with `frontend-design-consistency.md`. Use `frontend-t
 
 1. List the combinations to check: screen, state, size, and supported theme. Include the user's example and affected states such as filled, validation, loading, or expanded. Use safe test data.
    - **Web:** For responsive pages, run the responsive web checks below. Add short windows and widths just above and below affected breakpoints.
-   - Android and iOS: use the project's device tooling. Include a compact phone and a larger supported device. Check system bars, enlarged text, and the open keyboard on forms. Include tablets or rotation where relevant.
+   - **Mobile apps (Android and iOS):** Use the project's device tooling. For each affected platform, check only two layouts: one phone and one tablet. Capture each in light and dark mode where supported. Check system bars, enlarged text, and the open keyboard on forms. Report any unsupported or unavailable layout. Skip the web viewport checks.
 2. Capture the running UI before editing. Wait for fonts, assets, and layout to settle. Match data, theme, scroll position, and animation phase between comparisons. Keep originals separate from each pass. If capture is blocked, identify the missing evidence and continue independent checks.
 
 ## Responsive web checks
