@@ -46,10 +46,12 @@ If `git rev-parse --show-toplevel` run from the resolved working directory retur
 
 ## Android and iOS apps
 
-- Use Appium for device interactions and screen recording on real devices, emulators, or simulators. Read the available `appium-skill` companion before using Appium.
+- Use Appium for device interactions and screen recording. Load `appium-skill` if listed. Otherwise use `appium driver list --installed` and the installed platform driver's documentation to verify recording support.
+- **Resume:** Verify existing builds match the requested variant and source revision. Reuse valid builds and finalized captures. Preserve partial files and check the device state before repeating any action with side effects.
 - For Android emulators:
   1. Check running emulators, active sessions and captures without disturbing them. Treat uncertain ownership as busy. Never interrupt another session’s recording. If no emulator is running, you may reserve and boot one existing compatible Android Virtual Device (AVD).
-  2. Before attaching or booting, atomically reserve the AVD with `mkdir "$HOME/.cache/android-emulators/<AVD-name>.lock"` on the emulator host after creating the parent directory. Skip existing locks. Store a unique task token inside and recheck availability under the lock. If busy, release your own claim and try the next candidate.
+  2. Before attaching or booting, atomically reserve the AVD with `mkdir "$HOME/.cache/android-emulators/<AVD-name>.lock"` on the emulator host after creating the parent directory. Write a unique task ID to `token` and retain it across retries. Recheck availability under the lock. If busy, release your newly acquired claim and try the next candidate.
+     - **Existing lock:** Reuse only if the token matches this interrupted task, the previous worker has stopped, and the AVD is free. Skip missing, unknown or foreign tokens regardless of age. Recheck the token before attaching and before cleanup.
   3. If all compatible running emulators are busy, ask once: **Start another emulator or wait for one to become free?**
      - **Start another:** Reserve and boot a separate compatible AVD. Ask before creating a new AVD.
      - **Wait:** Run one cancellable background job that checks running emulators and attempts reservation every **60 seconds** without prompting again. Stop polling on acquisition or cancellation. Once reserved, confirm the task is active and the token matches, then immediately resume recording setup on the reserved serial.
@@ -58,7 +60,9 @@ If `git rev-parse --show-toplevel` run from the resolved working directory retur
   1. Check running devices and active sessions. Reuse a compatible idle device. If ownership is unclear, ask the user whether another session is using it.
   2. If all compatible running devices are busy, leave them untouched. Ask the user to choose: wait for one to become free or start another. If they choose to wait, confirm the device is free before attaching.
   3. Get explicit user approval before creating a virtual device or running an additional instance. If no device is running, you may boot one existing compatible device.
-- Confirm the Appium server, platform driver, target device, and app session are ready. Check the installed driver's recording API and prerequisites before starting capture.
+- **Server readiness:** Start a task-owned Appium server in the background on a free loopback port. Save its process ID and log. Continue when `GET /status` returns `value.ready: true` from that server. Bound startup to 30 seconds including HTTP timeouts. The server stays running through capture.
+  - On early exit or timeout, inspect the log and port owner. Stop only the verified task-owned process. Retry once after correcting the cause (for example, choose another port after a bind conflict). If still blocked, report the failed check and relevant redacted error.
+- **Device readiness:** Confirm the app session targets the reserved device and check the driver's recording prerequisites. On success, failure or cancellation, finalize any active capture, close the task's app session and stop its server before releasing reservations.
 - Use the driver's supported start/stop recording operations and export the resulting video. If unsupported or disconnected, report the missing capability or setup and ask for the needed user action.
 
 ## Web apps
